@@ -28,6 +28,10 @@ jobs:
       PGDATABASE: migration_scratch
     steps:
       - uses: actions/checkout@v4
+      - name: Verify future function default privileges (PostgreSQL 17)
+        run: |
+          psql -X -v ON_ERROR_STOP=1 \
+            -f supabase/tests/staging-validator-default-privileges.sql
       - name: Validate baseline provenance
         run: python3 scripts/check-staging-bootstrap.py --local
       - name: Restore captured baseline with failure and rollback controls
