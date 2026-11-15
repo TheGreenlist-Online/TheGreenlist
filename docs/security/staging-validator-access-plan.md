@@ -87,7 +87,7 @@ Compare its exposure and maintenance cost before choosing. In either design:
 - No direct reads of Auth users/sessions, Storage objects, application profiles,
   evidence, audit records or customer content. Bucket configuration is not object data.
 - Inspect effective PUBLIC and extension privileges, not just direct grants.
-  Do not weaken platform-wide defaults to make a test pass. If inherited PUBLIC
+  Do not weaken platform-wide defaults to make isolation pass. If inherited PUBLIC
   privileges prevent isolation, treat that as a design blocker, not something
   that a read-only session default can repair.
 - Distinguish platform information inherently visible to PostgreSQL logins from
@@ -172,10 +172,41 @@ The current security-schema rollback probe remains unverified. An unchanged host
 fingerprint cannot distinguish a completed rollback from a test that never started.
 Do not retry that probe as a side effect of implementing these local tests.
 
-## Release evidence remains separate
+## Future-function default-privilege regression (2026-11-15)
 
-Passing URL or validator-permission tests does not pass real Auth/JWT, Storage HTTP
-isolation, application authorization or recovery acceptance. Keep the final
-`BLOCKED_HOSTED_ACCEPTANCE` gate and PR #60's draft status until those checks are
-implemented, executed and reviewed on the intended commit. Preserve the captured
-baseline fingerprint; review intentional hardening differences separately.
+PostgreSQL grants EXECUTE on newly created functions to `PUBLIC` by default.
+The captured `supabase/bootstrap/staging/60-default-privileges.sql` applies
+schema-specific `REVOKE ALL ON FUNCTIONS FROM public, anon, authenticated,
+service_role` for `public`, then adds explicit default EXECUTE grants for the
+application roles. A per-schema REVOKE is additive/subtractive only within the
+schema-specific default ACL; it cannot cancel a privilege supplied by the global
+default ACL. Therefore a future function created by either object-creating role
+can remain executable by an unrelated validator through PUBLIC.
+
+The new disposable PostgreSQL 17 regression
+`supabase/tests/staging-validator-default-privileges.sql` reproduces that behavior
+for synthetic equivalents of `postgres` and `supabase_admin`, then tests the
+candidate global default revocation for each creator. It requires the synthetic
+validator to lose EXECUTE while explicit EXECUTE defaults for the synthetic anon,
+authenticated and service roles remain. It also checks that functions created in
+the private fixture schema do not become executable by the validator or those
+application roles. The SQL fixture runs in a transaction and rolls back all
+roles, schemas, functions and default-ACL changes.
+
+This is a semantics test, **not authorization to apply the candidate statements to
+hosted staging or production**. Before any hosted correction, verify every role
+that can create functions in the target schemas, including owners used by migrations,
+extensions and platform-managed operations. A global default privilege is scoped
+to the database and creator role, not merely to a schema; missing one creator leaves
+the default exposure in place, while changing a platform-managed creator can affect
+unrelated future functions.
+
+The completion verifier
+`supabase/bootstrap/staging-completion/99-verify-completion.sql` compares the
+captured `pg_default_acl` and `pg_roles` catalogs byte-for-byte via JSON snapshots.
+A global default-ACL correction changes that captured state and would therefore
+fail its unchanged-default-ACL requirement. Do not edit the archived snapshot or
+weaken this verifier to make the candidate pass. Review whether the intended
+security correction should be represented as an explicitly approved completion
+delta, with a separately reviewed expected-state assertion and evidence, before
+incorporating it into any hosted baseline.
