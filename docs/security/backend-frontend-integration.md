@@ -1,0 +1,48 @@
+# Backend–Frontend Integration Contract
+
+## Trusted project identities
+
+| Deployment | Supabase project reference |
+| --- | --- |
+| Vercel Production | `idtnlninotxwqpznbwur` |
+| Vercel Preview | `otmaxtjstvbfckpgbwdi` |
+| Vercel Development | `otmaxtjstvbfckpgbwdi` |
+| Local development | Staging by default |
+
+The application requires `NEXT_PUBLIC_SUPABASE_PROJECT_REF` and verifies that it matches both the deployment target and the hostname in `NEXT_PUBLIC_SUPABASE_URL`. A Preview deployment configured for Production, or vice versa, fails closed.
+
+## Required public configuration
+
+Set these separately for each Vercel target:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `NEXT_PUBLIC_SUPABASE_PROJECT_REF`
+
+Use the staging URL, publishable key, and project reference for Preview and Development. Use the production equivalents only for Production. Publishable keys are intended for public clients; never place a Supabase secret or service-role key in a `NEXT_PUBLIC_*` variable.
+
+## Privileged server configuration
+
+`SUPABASE_SERVICE_ROLE_KEY` is server-only. Bind it to `SUPABASE_SERVICE_ROLE_PROJECT_REF` for the same project. The admin client refuses to initialize when the binding is absent or does not match the application project. Do not copy the Production service-role key into Preview or Development.
+
+## Session and data access
+
+- Browser, server, and proxy clients use generated `Database` types.
+- The Next.js proxy validates the JWT with `auth.getClaims()` before treating the subject as authenticated.
+- Role decisions use the central role catalog and server-managed `app_metadata` owner flag.
+- Profile reads use the cookie-bound user client and remain subject to PostgreSQL RLS.
+- Missing profile rows, RLS errors, and missing permissions fail closed.
+
+## Staging readiness observed during this integration
+
+The connected staging project is healthy and has 28 public tables. RLS and FORCE RLS are enabled on all 28. A read-only catalog query executed as the `postgres` inspection role returned **zero public RLS policies**. The project currently has only the `20261106211724` closed-staging-foundation migration recorded.
+
+This is a deliberately restrictive baseline, not an application-ready authorization model. Do not add broad policies or weaken RLS to make the frontend appear functional. User-facing database integration tests remain blocked until the approved staging policy/role baseline is installed and independently validated.
+
+## CI and release boundaries
+
+- This PR makes no database schema changes and does not apply migrations.
+- No Production credentials are used by Preview.
+- Unit/contract tests and the normal CI build run without database credentials.
+- Hosted Auth/PostgREST/Storage acceptance must be a separate staging-only gate.
+- A direct PostgreSQL GitHub Actions connection still requires a dedicated staging-only `STAGING_DATABASE_URL`; never substitute a Production connection string.
