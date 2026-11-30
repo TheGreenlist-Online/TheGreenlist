@@ -1,16 +1,50 @@
+const PRODUCTION_PROJECT_REF = 'idtnlninotxwqpznbwur'
+const STAGING_PROJECT_REF = 'otmaxtjstvbfckpgbwdi'
+
 function cleanEnv(value: string | undefined) {
   return value?.trim() ?? ''
 }
 
 function isBuildTime() {
-  return process.env.NODE_ENV === 'production' && !process.env.VERCEL_ENV
+  return process.env.NEXT_PHASE === 'phase-production-build'
+}
+
+function assertProjectIsolation(url: string) {
+  if (isBuildTime()) return
+
+  const projectRef = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_PROJECT_REF)
+  if (!projectRef) {
+    throw new Error('Missing NEXT_PUBLIC_SUPABASE_PROJECT_REF. Supabase project identity must be explicit.')
+  }
+
+  const vercelEnvironment = cleanEnv(process.env.VERCEL_ENV)
+  const expectedProjectRef =
+    vercelEnvironment === 'production' ? PRODUCTION_PROJECT_REF : STAGING_PROJECT_REF
+
+  if (projectRef !== expectedProjectRef) {
+    throw new Error(
+      `Supabase project isolation check failed: ${vercelEnvironment || 'local'} must use ${expectedProjectRef}.`,
+    )
+  }
+
+  const parsedUrl = new URL(url)
+  if (parsedUrl.hostname !== `${projectRef}.supabase.co`) {
+    throw new Error('Supabase URL does not match NEXT_PUBLIC_SUPABASE_PROJECT_REF.')
+  }
+}
+
+export function getSupabaseProjectRef() {
+  const projectRef = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_PROJECT_REF)
+  if (!projectRef && !isBuildTime()) {
+    throw new Error('Missing NEXT_PUBLIC_SUPABASE_PROJECT_REF for Supabase environment isolation.')
+  }
+  return projectRef
 }
 
 export function getSupabaseUrl() {
   const supabaseUrl = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_URL)
 
   if (!supabaseUrl) {
-    // During static build, provide a placeholder that won't be used at runtime
     if (isBuildTime()) {
       console.warn('[Build] Supabase URL not configured. Auth will fail at runtime if not set.')
       return 'https://placeholder.supabase.co'
@@ -18,6 +52,7 @@ export function getSupabaseUrl() {
     throw new Error('Missing NEXT_PUBLIC_SUPABASE_URL for Supabase Auth.')
   }
 
+  assertProjectIsolation(supabaseUrl)
   return supabaseUrl
 }
 
@@ -27,7 +62,6 @@ export function getSupabasePublishableKey() {
   const key = publishableKey || anonKey
 
   if (!key) {
-    // During static build, provide a placeholder
     if (isBuildTime()) {
       console.warn('[Build] Supabase key not configured. Auth will fail at runtime if not set.')
       return 'placeholder_key'
@@ -45,18 +79,9 @@ export function getSiteUrl() {
   const appUrl = cleanEnv(process.env.NEXT_PUBLIC_APP_URL)
   const vercelUrl = cleanEnv(process.env.VERCEL_URL)
 
-  if (explicitSiteUrl) {
-    return explicitSiteUrl.replace(/\/$/, '')
-  }
-
-  if (appUrl) {
-    return appUrl.replace(/\/$/, '')
-  }
-
-  if (vercelUrl) {
-    return `https://${vercelUrl.replace(/\/$/, '')}`
-  }
-
+  if (explicitSiteUrl) return explicitSiteUrl.replace(/\/$/, '')
+  if (appUrl) return appUrl.replace(/\/$/, '')
+  if (vercelUrl) return `https://${vercelUrl.replace(/\/$/, '')}`
   return 'http://localhost:3000'
 }
 
