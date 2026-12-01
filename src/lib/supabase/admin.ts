@@ -1,7 +1,6 @@
 import 'server-only'
 
 import { createClient } from '@supabase/supabase-js'
-import type { Database } from './database.types'
 import { getSupabaseUrl } from './env'
 
 /**
@@ -24,7 +23,7 @@ export function createSupabaseAdminClient() {
     throw new Error('Supabase service-role key is not explicitly bound to this deployment project.')
   }
 
-  return createClient<Database>(appProjectUrl, serviceRoleKey, {
+  return createClient(appProjectUrl, serviceRoleKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
