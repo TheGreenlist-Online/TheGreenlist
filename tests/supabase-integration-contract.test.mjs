@@ -4,13 +4,14 @@ import { readFile } from 'node:fs/promises'
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('Supabase deployment identity is explicit and environment-bound', async () => {
+test('Supabase project identity is bound to the Vercel deployment target', async () => {
   const env = await read('../src/lib/supabase/env.ts')
-  assert.match(env, /NEXT_PUBLIC_SUPABASE_PROJECT_REF/)
   assert.match(env, /idtnlninotxwqpznbwur/)
   assert.match(env, /otmaxtjstvbfckpgbwdi/)
   assert.match(env, /VERCEL_ENV/)
+  assert.match(env, /expectedProjectRef/)
   assert.match(env, /parsedUrl\.hostname/)
+  assert.match(env, /configuredUrl \|\| `https:\/\/\$\{projectRef\}\.supabase\.co`/)
 })
 
 test('browser, server, proxy, and admin clients use generated database types', async () => {
@@ -36,14 +37,15 @@ test('protected-route session validation verifies JWT claims', async () => {
   assert.doesNotMatch(proxy, /auth\.getSession\(\)/)
 })
 
-test('privileged client requires a matching project binding', async () => {
+test('privileged client fails closed without a matching server-only project URL', async () => {
   const admin = await read('../src/lib/supabase/admin.ts')
-  assert.match(admin, /SUPABASE_SERVICE_ROLE_PROJECT_REF/)
-  assert.match(admin, /keyProjectRef !== appProjectRef/)
+  assert.match(admin, /SUPABASE_SERVICE_ROLE_KEY/)
+  assert.match(admin, /SUPABASE_URL/)
+  assert.match(admin, /privilegedProjectUrl !== appProjectUrl/)
   assert.match(admin, /server-only/)
 })
 
-test('role-aware profile service denies missing profiles and uses permission catalog', async () => {
+test('role-aware profile service denies missing profiles and uses the permission catalog', async () => {
   const service = await read('../src/lib/supabase/services/profiles.ts')
   assert.match(service, /\.eq\('id', principal\.user\.id\)/)
   assert.match(service, /hasPermission\(/)
