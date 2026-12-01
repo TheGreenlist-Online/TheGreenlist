@@ -9,25 +9,27 @@
 | Vercel Development | `otmaxtjstvbfckpgbwdi` |
 | Local development | Staging by default |
 
-The application requires `NEXT_PUBLIC_SUPABASE_PROJECT_REF` and verifies that it matches both the deployment target and the hostname in `NEXT_PUBLIC_SUPABASE_URL`. A Preview deployment configured for Production, or vice versa, fails closed.
+The application derives the expected project reference from `VERCEL_ENV`. Production resolves to the Production project; Preview, Development, and local development resolve to staging. An explicitly configured project reference or URL that disagrees with the deployment target fails closed.
 
-## Required public configuration
+The staging URL is derived as `https://otmaxtjstvbfckpgbwdi.supabase.co` when Preview/Development do not have a target-specific `NEXT_PUBLIC_SUPABASE_URL`. Production retains its existing Production-scoped URL.
 
-Set these separately for each Vercel target:
+## Public configuration
 
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-- `NEXT_PUBLIC_SUPABASE_PROJECT_REF`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is target-specific: Production uses its Production key; Preview and Development use the staging publishable key.
+- `NEXT_PUBLIC_SUPABASE_URL` is Production-scoped. Preview and Development use the staging URL derived from the fixed project reference.
+- `NEXT_PUBLIC_SUPABASE_PROJECT_REF` is an optional explicit assertion. If set, it must match the project assigned to the deployment target.
 
-Use the staging URL, publishable key, and project reference for Preview and Development. Use the production equivalents only for Production. Publishable keys are intended for public clients; never place a Supabase secret or service-role key in a `NEXT_PUBLIC_*` variable.
+Publishable keys are intended for public clients. Never place a Supabase secret or service-role key in a `NEXT_PUBLIC_*` variable.
 
 ## Privileged server configuration
 
-`SUPABASE_SERVICE_ROLE_KEY` is server-only. Bind it to `SUPABASE_SERVICE_ROLE_PROJECT_REF` for the same project. The admin client refuses to initialize when the binding is absent or does not match the application project. Do not copy the Production service-role key into Preview or Development.
+`SUPABASE_SERVICE_ROLE_KEY` is server-only and bypasses RLS. The admin client also requires `SUPABASE_URL` to be present and exactly match the application URL. Vercel keeps `SUPABASE_URL` Production-scoped. Preview and Development therefore fail closed for service-role operations until a separate staging service-role credential and matching server-only URL are deliberately provisioned.
+
+Do not copy the Production service-role key into Preview or Development.
 
 ## Session and data access
 
-- Browser, server, and proxy clients use generated `Database` types.
+- Browser, server, proxy, and admin clients use generated `Database` types from the staging schema.
 - The Next.js proxy validates the JWT with `auth.getClaims()` before treating the subject as authenticated.
 - Role decisions use the central role catalog and server-managed `app_metadata` owner flag.
 - Profile reads use the cookie-bound user client and remain subject to PostgreSQL RLS.
@@ -42,7 +44,9 @@ This is a deliberately restrictive baseline, not an application-ready authorizat
 ## CI and release boundaries
 
 - This PR makes no database schema changes and does not apply migrations.
-- No Production credentials are used by Preview.
+- Preview and Development use staging project identity and publishable credentials.
+- Production URL and publishable credentials remain Production-scoped.
+- Preview and Development have no privileged service-role project binding.
 - Unit/contract tests and the normal CI build run without database credentials.
 - Hosted Auth/PostgREST/Storage acceptance must be a separate staging-only gate.
 - A direct PostgreSQL GitHub Actions connection still requires a dedicated staging-only `STAGING_DATABASE_URL`; never substitute a Production connection string.
