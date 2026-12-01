@@ -6,51 +6,39 @@ function cleanEnv(value: string | undefined) {
 }
 
 function isBuildTime() {
-  return process.env.NEXT_PHASE === 'phase-production-build'
+  return process.env.NODE_ENV === 'production' && !process.env.VERCEL_ENV
+}
+
+function expectedProjectRef() {
+  return cleanEnv(process.env.VERCEL_ENV) === 'production'
+    ? PRODUCTION_PROJECT_REF
+    : STAGING_PROJECT_REF
 }
 
 function assertProjectIsolation(url: string) {
-  if (isBuildTime()) return
+  const expectedRef = expectedProjectRef()
+  const configuredRef = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_PROJECT_REF)
 
-  const projectRef = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_PROJECT_REF)
-  if (!projectRef) {
-    throw new Error('Missing NEXT_PUBLIC_SUPABASE_PROJECT_REF. Supabase project identity must be explicit.')
-  }
-
-  const vercelEnvironment = cleanEnv(process.env.VERCEL_ENV)
-  const expectedProjectRef =
-    vercelEnvironment === 'production' ? PRODUCTION_PROJECT_REF : STAGING_PROJECT_REF
-
-  if (projectRef !== expectedProjectRef) {
+  if (configuredRef && configuredRef !== expectedRef) {
     throw new Error(
-      `Supabase project isolation check failed: ${vercelEnvironment || 'local'} must use ${expectedProjectRef}.`,
+      `Supabase project isolation check failed: ${process.env.VERCEL_ENV || 'local'} must use ${expectedRef}.`,
     )
   }
 
   const parsedUrl = new URL(url)
-  if (parsedUrl.hostname !== `${projectRef}.supabase.co`) {
-    throw new Error('Supabase URL does not match NEXT_PUBLIC_SUPABASE_PROJECT_REF.')
+  if (parsedUrl.hostname !== `${expectedRef}.supabase.co`) {
+    throw new Error('Supabase URL does not match the project assigned to this deployment environment.')
   }
 }
 
 export function getSupabaseProjectRef() {
-  const projectRef = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_PROJECT_REF)
-  if (!projectRef && !isBuildTime()) {
-    throw new Error('Missing NEXT_PUBLIC_SUPABASE_PROJECT_REF for Supabase environment isolation.')
-  }
-  return projectRef
+  return expectedProjectRef()
 }
 
 export function getSupabaseUrl() {
-  const supabaseUrl = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_URL)
-
-  if (!supabaseUrl) {
-    if (isBuildTime()) {
-      console.warn('[Build] Supabase URL not configured. Auth will fail at runtime if not set.')
-      return 'https://placeholder.supabase.co'
-    }
-    throw new Error('Missing NEXT_PUBLIC_SUPABASE_URL for Supabase Auth.')
-  }
+  const projectRef = getSupabaseProjectRef()
+  const configuredUrl = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_URL)
+  const supabaseUrl = configuredUrl || `https://${projectRef}.supabase.co`
 
   assertProjectIsolation(supabaseUrl)
   return supabaseUrl
@@ -87,5 +75,5 @@ export function getSiteUrl() {
 
 export function getAuthRedirectUrl(path: string) {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
-  return `${getSiteUrl()}${normalizedPath}`
+  return `${getSiteUrl()} ${normalizedPath}`.replace(' ', '')
 }
