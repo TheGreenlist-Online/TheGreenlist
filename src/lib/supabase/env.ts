@@ -75,5 +75,5 @@ export function getSiteUrl() {
 
 export function getAuthRedirectUrl(path: string) {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
-  return `${getSiteUrl()} ${normalizedPath}`.replace(' ', '')
+  return `${getSiteUrl()}${normalizedPath}`
 }
