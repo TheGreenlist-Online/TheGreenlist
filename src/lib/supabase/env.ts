@@ -9,8 +9,19 @@ function isBuildTime() {
   return process.env.NODE_ENV === 'production' && !process.env.VERCEL_ENV
 }
 
+function deploymentEnvironment() {
+  const serverEnvironment = cleanEnv(process.env.VERCEL_ENV)
+  const publicEnvironment = cleanEnv(process.env.NEXT_PUBLIC_VERCEL_ENV)
+
+  if (serverEnvironment && publicEnvironment && serverEnvironment !== publicEnvironment) {
+    throw new Error('Supabase deployment environment markers disagree.')
+  }
+
+  return publicEnvironment || serverEnvironment || 'development'
+}
+
 function expectedProjectRef() {
-  return cleanEnv(process.env.VERCEL_ENV) === 'production'
+  return deploymentEnvironment() === 'production'
     ? PRODUCTION_PROJECT_REF
     : STAGING_PROJECT_REF
 }
