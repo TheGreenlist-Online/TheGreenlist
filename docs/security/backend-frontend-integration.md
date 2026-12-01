@@ -9,7 +9,7 @@
 | Vercel Development | `otmaxtjstvbfckpgbwdi` |
 | Local development | Staging by default |
 
-The application derives the expected project reference from `VERCEL_ENV`. Production resolves to the Production project; Preview, Development, and local development resolve to staging. An explicitly configured project reference or URL that disagrees with the deployment target fails closed.
+The Next.js config injects the non-secret deployment label as `NEXT_PUBLIC_VERCEL_ENV` so browser and server code use the same target. Production resolves to the Production project; Preview, Development, and local development resolve to staging. The server also rejects disagreement between the server-side and browser-visible environment markers. An explicitly configured project reference or URL that disagrees with the deployment target fails closed.
 
 The staging URL is derived as `https://otmaxtjstvbfckpgbwdi.supabase.co` when Preview/Development do not have a target-specific `NEXT_PUBLIC_SUPABASE_URL`. Production retains its existing Production-scoped URL.
 
