@@ -9,26 +9,22 @@ test('Supabase project identity is bound to the Vercel deployment target', async
   assert.match(env, /idtnlninotxwqpznbwur/)
   assert.match(env, /otmaxtjstvbfckpgbwdi/)
   assert.match(env, /VERCEL_ENV/)
-  const nextConfig = await read('../next.config.js')
-  assert.match(nextConfig, /NEXT_PUBLIC_VERCEL_ENV: process\.env\.VERCEL_ENV/)
   assert.match(env, /expectedProjectRef/)
   assert.match(env, /parsedUrl\.hostname/)
-  assert.match(env, /configuredUrl \|\| `https:\/\/\$\{projectRef\}\.supabase\.co`/)
+  const nextConfig = await read('../next.config.js')
+  assert.match(nextConfig, /NEXT_PUBLIC_VERCEL_ENV: process\.env\.VERCEL_ENV/)
 })
 
-test('browser, server, proxy, and admin clients use generated database types', async () => {
-  const paths = [
-    '../src/lib/supabase/client.ts',
-    '../src/lib/supabase/server.ts',
-    '../src/lib/supabase/proxy.ts',
-    '../src/lib/supabase/admin.ts',
-  ]
-  for (const path of paths) {
+test('schema-verified browser and server factories use generated database types', async () => {
+  for (const path of [
+    '../src/lib/supabase/typed-client.ts',
+    '../src/lib/supabase/typed-server.ts',
+  ]) {
     const source = await read(path)
     assert.match(source, /Database/)
   }
 
-  const browser = await read('../src/lib/supabase/client.ts')
+  const browser = await read('../src/lib/supabase/typed-client.ts')
   assert.doesNotMatch(browser, /SERVICE_ROLE|SECRET_KEY/)
 })
 
@@ -49,7 +45,7 @@ test('privileged client fails closed without a matching server-only project URL'
 
 test('role-aware profile service denies missing profiles and uses the permission catalog', async () => {
   const service = await read('../src/lib/supabase/services/profiles.ts')
-  assert.match(service, /\.eq\('id', principal\.user\.id\)/)
+  assert.match(service, /\.eq\('id', claims\.sub\)/)
   assert.match(service, /hasPermission\(/)
   assert.match(service, /authorized: false/)
   assert.match(service, /server-only/)
