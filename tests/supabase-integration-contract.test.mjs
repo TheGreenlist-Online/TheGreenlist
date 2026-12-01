@@ -9,6 +9,8 @@ test('Supabase project identity is bound to the Vercel deployment target', async
   assert.match(env, /idtnlninotxwqpznbwur/)
   assert.match(env, /otmaxtjstvbfckpgbwdi/)
   assert.match(env, /VERCEL_ENV/)
+  const nextConfig = await read('../next.config.js')
+  assert.match(nextConfig, /NEXT_PUBLIC_VERCEL_ENV: process\.env\.VERCEL_ENV/)
   assert.match(env, /expectedProjectRef/)
   assert.match(env, /parsedUrl\.hostname/)
   assert.match(env, /configuredUrl \|\| `https:\/\/\$\{projectRef\}\.supabase\.co`/)
