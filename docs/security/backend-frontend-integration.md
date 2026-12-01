@@ -29,7 +29,7 @@ Do not copy the Production service-role key into Preview or Development.
 
 ## Session and data access
 
-- Browser, server, proxy, and admin clients use generated `Database` types from the staging schema.
+- New schema-verified browser/server services use generated `Database` types from the staging schema. Existing application clients remain untyped until the staging catalog is reconciled with the full application schema; the first typed build exposed legacy route/schema mismatches, so global typing is intentionally deferred rather than hidden with unsafe casts.
 - The Next.js proxy validates the JWT with `auth.getClaims()` before treating the subject as authenticated.
 - Role decisions use the central role catalog and server-managed `app_metadata` owner flag.
 - Profile reads use the cookie-bound user client and remain subject to PostgreSQL RLS.
