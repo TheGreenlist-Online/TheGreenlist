@@ -2,28 +2,29 @@ import 'server-only'
 
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from './database.types'
-import { getSupabaseProjectRef, getSupabaseUrl } from './env'
+import { getSupabaseUrl } from './env'
 
 /**
  * Server-only Supabase client authenticated with a service-role key.
  * This bypasses RLS and must only be used by explicitly trusted server tasks.
- * The key is bound to an explicit project reference so Preview cannot silently
- * reuse a Production credential against an accidentally shared endpoint.
+ * SUPABASE_URL is a server-only project binding. It is Production-scoped in
+ * Vercel; Preview and Development intentionally have no binding until a
+ * separate staging service-role credential is provisioned.
  */
 export function createSupabaseAdminClient() {
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
-  const keyProjectRef = process.env.SUPABASE_SERVICE_ROLE_PROJECT_REF?.trim()
-  const appProjectRef = getSupabaseProjectRef()
+  const privilegedProjectUrl = process.env.SUPABASE_URL?.trim()
+  const appProjectUrl = getSupabaseUrl()
 
   if (!serviceRoleKey) {
     throw new Error('Missing SUPABASE_SERVICE_ROLE_KEY for a privileged server operation.')
   }
 
-  if (!keyProjectRef || !appProjectRef || keyProjectRef !== appProjectRef) {
+  if (!privilegedProjectUrl || privilegedProjectUrl !== appProjectUrl) {
     throw new Error('Supabase service-role key is not explicitly bound to this deployment project.')
   }
 
-  return createClient<Database>(getSupabaseUrl(), serviceRoleKey, {
+  return createClient<Database>(appProjectUrl, serviceRoleKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
