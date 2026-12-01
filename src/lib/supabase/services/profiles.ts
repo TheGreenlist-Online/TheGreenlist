@@ -5,25 +5,27 @@ import {
   normalizePlatformRole,
   type PlatformPermission,
 } from '@/lib/roles'
-import { getCurrentPrincipal } from '@/lib/supabase/authz'
+import { createTypedSupabaseServerClient } from '@/lib/supabase/typed-server'
 
 /**
- * Loads only the signed-in user's own profile through the session-bound client.
- * Database RLS remains authoritative; this service never uses a service-role key.
+ * Reads the signed-in user's own profile through a typed, cookie-bound client.
+ * PostgreSQL RLS remains authoritative; this service never uses a service-role key.
  */
 export async function getCurrentProfileContext() {
-  const principal = await getCurrentPrincipal()
+  const supabase = await createTypedSupabaseServerClient()
+  const { data, error: claimsError } = await supabase.auth.getClaims()
+  const claims = data?.claims
 
-  if (!principal.user) {
+  if (claimsError || !claims || typeof claims.sub !== 'string') {
     return { status: 'unauthenticated' as const }
   }
 
-  const { data: profile, error } = await principal.supabase
+  const { data: profile, error } = await supabase
     .from('profiles')
     .select(
       'id, username, display_name, bio, avatar_url, role, verification_status, trust_score, transparency_score, is_anonymous_allowed, is_public, account_status',
     )
-    .eq('id', principal.user.id)
+    .eq('id', claims.sub)
     .maybeSingle()
 
   if (error) {
@@ -34,11 +36,16 @@ export async function getCurrentProfileContext() {
     return { status: 'missing' as const }
   }
 
+  const appMetadata =
+    claims.app_metadata && typeof claims.app_metadata === 'object'
+      ? (claims.app_metadata as Record<string, unknown>)
+      : {}
+
   return {
     status: 'ok' as const,
     profile,
     role: normalizePlatformRole(profile.role),
-    isPlatformOwner: principal.isPlatformOwner,
+    isPlatformOwner: appMetadata.platform_owner === true,
   }
 }
 
