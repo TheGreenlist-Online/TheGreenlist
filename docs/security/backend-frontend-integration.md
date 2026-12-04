@@ -50,3 +50,11 @@ This is a deliberately restrictive baseline, not an application-ready authorizat
 - Unit/contract tests and the normal CI build run without database credentials.
 - Hosted Auth/PostgREST/Storage acceptance must be a separate staging-only gate.
 - A direct PostgreSQL GitHub Actions connection still requires a dedicated staging-only `STAGING_DATABASE_URL`; never substitute a Production connection string.
+
+## Direct PostgreSQL CI connector
+
+The `Validate staging database connector` workflow checks the repository Actions secret without printing it. It verifies the PostgreSQL URI scheme, TLS requirement, and staging project identity before making a read-only PostgreSQL catalog query.
+
+If URL parsing fails, rotate the staging database password in the Supabase staging project and copy a fresh connection URI from its **Connect** dialog. Store the complete URI as the repository Actions secret named `STAGING_DATABASE_URL`, without surrounding quotes or whitespace. If entering the password manually, percent-encode reserved characters before inserting it into the URI. Do not reuse a Production password or connection string.
+
+The validation workflow reports only safe status information. It never prints the secret, password, or complete connection URI.
