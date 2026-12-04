@@ -36,10 +36,11 @@ export async function getCurrentProfileContext() {
     return { status: 'missing' as const }
   }
 
-  const appMetadata =
-    claims.app_metadata && typeof claims.app_metadata === 'object'
-      ? (claims.app_metadata as Record<string, unknown>)
-      : {}
+  const { data: userData, error: userError } = await supabase.auth.getUser()
+  if (userError || !userData.user || userData.user.id !== claims.sub) {
+    return { status: 'unauthenticated' as const }
+  }
+  const appMetadata = userData.user.app_metadata
 
   return {
     status: 'ok' as const,
