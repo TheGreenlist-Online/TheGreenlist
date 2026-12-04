@@ -31,7 +31,18 @@ jobs:
           try {
             url = new URL(raw)
           } catch {
-            console.error('STAGING_DATABASE_URL is not a valid PostgreSQL URL.')
+            const trimmed = raw.trim()
+            const schemePresent = /^postgres(?:ql)?:\\/\\//i.test(trimmed)
+            const hasOuterQuotes = ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'")))
+            const hasWhitespace = /\\s/.test(raw)
+            console.error('STAGING_DATABASE_URL exists, but URL parsing failed.')
+            console.error(JSON.stringify({
+              postgresSchemePresent: schemePresent,
+              surroundingQuotesPresent: hasOuterQuotes,
+              whitespacePresent: hasWhitespace,
+              leadingOrTrailingWhitespace: raw !== trimmed,
+              likelyCause: hasOuterQuotes ? 'Remove surrounding quote characters from the GitHub secret.' : hasWhitespace ? 'Remove embedded whitespace/newlines.' : schemePresent ? 'A reserved character in the password may not be percent-encoded.' : 'Use the PostgreSQL URI from Supabase Connect.'
+            }))
             process.exit(1)
           }
 
