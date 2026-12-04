@@ -35,6 +35,26 @@ test('protected-route session validation verifies JWT claims', async () => {
   assert.doesNotMatch(proxy, /auth\.getSession\(\)/)
 })
 
+test('admin owner authorization uses current Auth metadata, not stale JWT metadata', async () => {
+  const proxy = await read('../src/proxy.ts')
+  assert.match(proxy, /supabase\.auth\.getUser\(\)/)
+  assert.match(proxy, /currentUser\.id !== user\.id/)
+  assert.match(proxy, /currentUser\.app_metadata\?\.platform_owner/)
+  assert.doesNotMatch(proxy, /user\.app_metadata\?\.platform_owner/)
+})
+
+test('health endpoints accept the deployment-aware resolved Supabase URL', async () => {
+  for (const path of [
+    '../src/app/api/health/route.ts',
+    '../src/app/api/health/auth/route.ts',
+  ]) {
+    const route = await read(path)
+    assert.match(route, /getSupabaseUrl\(\)/)
+    assert.match(route, /getSupabasePublishableKey\(\)/)
+    assert.doesNotMatch(route, /process\.env\.NEXT_PUBLIC_SUPABASE_URL/)
+  }
+})
+
 test('privileged client fails closed without a matching server-only project URL', async () => {
   const admin = await read('../src/lib/supabase/admin.ts')
   assert.match(admin, /SUPABASE_SERVICE_ROLE_KEY/)
