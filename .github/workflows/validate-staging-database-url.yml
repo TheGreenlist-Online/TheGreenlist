@@ -32,9 +32,9 @@ jobs:
             url = new URL(raw)
           } catch {
             const trimmed = raw.trim()
-            const schemePresent = /^postgres(?:ql)?:\\/\\//i.test(trimmed)
+            const schemePresent = trimmed.toLowerCase().startsWith('postgres://') || trimmed.toLowerCase().startsWith('postgresql://')
             const hasOuterQuotes = ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'")))
-            const hasWhitespace = /\\s/.test(raw)
+            const hasWhitespace = /\s/.test(raw)
             console.error('STAGING_DATABASE_URL exists, but URL parsing failed.')
             console.error(JSON.stringify({
               postgresSchemePresent: schemePresent,
