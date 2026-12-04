@@ -23,7 +23,9 @@ Publishable keys are intended for public clients. Never place a Supabase secret 
 
 ## Privileged server configuration
 
-`SUPABASE_SERVICE_ROLE_KEY` is server-only and bypasses RLS. The admin client also requires `SUPABASE_URL` to be present and exactly match the application URL. Vercel keeps `SUPABASE_URL` Production-scoped. Preview and Development therefore fail closed for service-role operations until a separate staging service-role credential and matching server-only URL are deliberately provisioned.
+`SUPABASE_SERVICE_ROLE_KEY` is server-only and bypasses RLS. The admin client also requires `SUPABASE_URL` to be present and exactly match the application URL. Vercel keeps `SUPABASE_URL` Production-scoped, so Preview/Development admin calls fail closed when no matching URL is present.
+
+A follow-up Vercel environment audit found a `SUPABASE_SERVICE_ROLE_KEY` variable still scoped to Preview. The admin client guard prevents its use without a matching Preview `SUPABASE_URL`, but the credential remains available to Preview runtime code and should be removed from that target before treating isolation as complete. The Vercel connector available here can inspect and edit environment variables but does not expose a delete operation, so this removal remains an explicit dashboard-side action.
 
 Do not copy the Production service-role key into Preview or Development.
 
