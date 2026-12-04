@@ -92,7 +92,7 @@ jobs:
           PGURI: ${{ secrets.STAGING_DATABASE_URL }}
         run: |
           set -euo pipefail
-          result="$(psql "$PGURI" --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align --command="BEGIN READ ONLY; SELECT current_database(), current_user, count(*) FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind IN ('r','p'); ROLLBACK;")"
+          result="$(psql "$PGURI" --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align --quiet --command="BEGIN READ ONLY;" --command="SELECT current_database(), current_user, count(*) FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind IN ('r','p');" --command="ROLLBACK;")"
           IFS='|' read -r database role table_count <<< "$result"
           if [ "$database" != "postgres" ] || [ "$role" != "postgres" ]; then
             echo "Connected, but the database/role identity is not the expected Supabase postgres inspection identity."
