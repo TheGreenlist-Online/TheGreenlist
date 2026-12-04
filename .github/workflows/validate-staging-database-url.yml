@@ -56,6 +56,11 @@ jobs:
           const host = url.hostname.toLowerCase()
           const directHost = `db.${expectedRef}.supabase.co`
           const directMatch = host === directHost
+          const routingParameters = ['host', 'hostaddr', 'user', 'dbname', 'port', 'service']
+          if (routingParameters.some((parameter) => url.searchParams.has(parameter))) {
+            console.error('Connection URL must not override its staging target through query parameters.')
+            process.exit(1)
+          }
           const poolerMatch =
             host.endsWith('.pooler.supabase.com') &&
             (username === `postgres.${expectedRef}` || username === `postgres_${expectedRef}`)
