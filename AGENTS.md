@@ -34,7 +34,6 @@ This file defines the architecture, security, development, and compliance standa
 - Prioritize safety, transparency, and due process.
 - Empower moderators with clear workflows and documentation.
 - Treat user reports and whistleblower submissions as sensitive data.
-- Use AI as an assistant, not a final decision-maker: all enforcement decisions require human review when risk is high.
 - Build queues for `Pending`, `Under Review`, `Verified`, `Unverified`, `Escalated`, and `Resolved` states.
 - Support appeals, audit trails, and documented review rationale.
 - Avoid over-policing honest public discussion while preventing harassment, hate, doxxing, and defamatory content.
