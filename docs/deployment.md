@@ -27,7 +27,7 @@ Secondary domain: `https://greenlist.online`
 
 3. **Database**
    - Use Supabase/PostgreSQL
-   - Run Prisma migrations or schema push according to the release plan
+   - Apply reviewed Supabase SQL migrations according to the release plan
 
 4. **Domain Configuration**
    - Add `thegreenlist.online` as the primary production domain in Vercel
