@@ -96,24 +96,19 @@ Only include callback paths that are actually used by the app.
 
 1. **Database Migration**: follow the reviewed SQL workflow in [Supabase Setup](supabase-setup.md#5-database-setup).
 
-2. **Seed Data** (optional)
-   ```bash
-   npx prisma db seed
-   ```
-
-3. **Test Functionality**
+2. **Test Functionality**
    - User registration/login
    - Forum navigation
    - Report pages
    - News pages
    - Public legal/support pages
 
-4. **Monitoring Setup**
+3. **Monitoring Setup**
    - Configure Vercel Analytics
    - Set up error tracking such as Sentry
    - Monitor database performance
 
-5. **Backup Configuration**
+4. **Backup Configuration**
    - Set up automated database backups
    - Configure backup retention
 
