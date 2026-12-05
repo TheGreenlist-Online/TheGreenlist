@@ -29,9 +29,7 @@ Before deploying The Green List to production, verify all items below are comple
 - [ ] Supabase/PostgreSQL database created
 - [ ] `DATABASE_URL` configured in Vercel
 - [ ] Database connection tested from production environment
-- [ ] Prisma schema validated with `npx prisma validate`
-- [ ] Prisma client generated with `npx prisma generate`
-- [ ] Migrations applied with `npx prisma migrate deploy`
+- [ ] Reviewed Supabase SQL migrations applied according to the release plan
 - [ ] Backups enabled and tested
 
 ## Authentication
@@ -97,7 +95,6 @@ Before deploying The Green List to production, verify all items below are comple
 - [ ] Lint passes: `npm run lint`
 - [ ] Type checking passes: `npx tsc --noEmit`
 - [ ] Build succeeds: `npm run build`
-- [ ] Prisma validation passes: `npx prisma validate`
 
 ## Final Verification
 

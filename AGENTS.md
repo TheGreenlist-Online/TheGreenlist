@@ -5,7 +5,7 @@ This file defines the architecture, security, development, and compliance standa
 
 ## Architecture Standards
 - Use a modern, scalable, modular architecture.
-- Keep frontend and backend concerns separated: `src/app` for UI routes, `src/api`/`src/routes` for server APIs, `src/lib` for shared utilities.
+- Keep frontend and backend concerns separated: `src/app` for UI routes, `src/app/api` for server route handlers, and `src/lib` for shared utilities.
 - Prefer composition over duplication: reusable components, hooks, and API helpers.
 - Design for a civic-tech transparency platform, not commerce: support news, reporting, forums, directories, moderation, and analytics.
 - COA intake accepts neutral laboratory documents independently of misconduct reports; source receipt, transcription review, authenticity, and publication are separate states.
@@ -14,7 +14,7 @@ This file defines the architecture, security, development, and compliance standa
 
 ## Naming Conventions
 - Use `kebab-case` for file and folder names in React/Next apps.
-- Use `PascalCase` for React components and layout files.
+- Use `PascalCase` for React component names; keep Next.js layout files named `layout.tsx`.
 - Use `camelCase` for variables, function names, hooks, and object keys.
 - Use `SCREAMING_SNAKE_CASE` for environment variables and feature flags.
 - Prefix API route handlers with explicit domain concepts, e.g. `forum`, `reports`, `businesses`, `ads`, `admin`, `news`, `moderation`.
@@ -23,10 +23,10 @@ This file defines the architecture, security, development, and compliance standa
 ## Security Rules
 - Enforce server-side authorization and role checks for all protected APIs.
 - Never trust client-side validation for security-critical logic.
-- Use parameterized queries through Prisma and avoid raw SQL unless absolutely necessary.
+- Use parameterized queries through Supabase clients and PostgreSQL RPCs; avoid raw SQL unless absolutely necessary.
 - Use secure headers and CSRF protections for forms and state-changing API calls.
 - Rate-limit public and authenticated endpoints to prevent abuse.
-- Scrub PII and metadata from anonymous reports and uploads.
+- Scrub PII and metadata from anonymous reports and uploads, except original COA PDFs, which remain unchanged in private storage with owner-scoped downloads.
 - Encrypt sensitive evidence payloads and follow secure storage practices.
 - Log moderation decisions, content flags, and administrative actions for auditability.
 
@@ -34,7 +34,6 @@ This file defines the architecture, security, development, and compliance standa
 - Prioritize safety, transparency, and due process.
 - Empower moderators with clear workflows and documentation.
 - Treat user reports and whistleblower submissions as sensitive data.
-- Use AI as an assistant, not a final decision-maker: all enforcement decisions require human review when risk is high.
 - Build queues for `Pending`, `Under Review`, `Verified`, `Unverified`, `Escalated`, and `Resolved` states.
 - Support appeals, audit trails, and documented review rationale.
 - Avoid over-policing honest public discussion while preventing harassment, hate, doxxing, and defamatory content.
@@ -53,12 +52,12 @@ This file defines the architecture, security, development, and compliance standa
 - `src/hooks/` - reusable React hooks and stateful data utilities.
 - `src/utils/` - utility functions, validators, formatters, and helpers.
 - `src/components/` - shared UI components and design system pieces.
-- `src/lib/` - shared libraries, API clients, Prisma helpers, and business logic.
+- `src/lib/` - shared libraries, API clients, Supabase helpers, and business logic.
 - `src/types/` - custom TypeScript types, enums, and domain models.
-- `src/admin/` - admin dashboard, moderation tools, and legal review interfaces.
+- `src/app/admin/` - admin dashboard, moderation tools, and legal review interfaces.
 - `src/features/` - domain-specific feature modules such as forum, reports, news, business directory, ads.
 - `public/` - static assets, icons, images, sitemap, robots.
-- `prisma/` - schema and migrations.
+- `supabase/migrations/` - SQL schema migrations.
 - `docker/` - Docker files, compose configs, deployment helpers.
 - `scripts/` - automation scripts for ingestion, maintenance, and CI utilities.
 
@@ -118,7 +117,7 @@ This file defines the architecture, security, development, and compliance standa
 ## Testing Requirements
 - Add unit tests for utility functions, business logic, and API handlers.
 - Add integration tests for core workflows such as auth, forum actions, report submission, and admin moderation.
-- Validate Prisma schemas with migration tests or schema checks.
+- Validate Supabase SQL migrations with migration tests.
 - Use type-safe testing utilities and avoid brittle UI snapshots.
 - Include tests for security rules, access control, and content moderation workflows.
 
@@ -137,7 +136,6 @@ This file defines the architecture, security, development, and compliance standa
 
 ## Anti-Defamation Safeguards
 - Treat allegations as unverified until the platform has reviewed them through editorial and legal workflows.
-- Label report and post statuses clearly: `Pending Review`, `Unverified`, `Verified`, `Resolved`.
 - Provide clear disclaimers on user-generated allegations and avoid publishing defamatory language as fact.
 - Support moderation review, evidence evaluation, and legal escalation for high-risk claims.
 - Implement a robust takedown and correction process for false or harmful statements.
