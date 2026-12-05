@@ -95,7 +95,6 @@ Before deploying The Green List to production, verify all items below are comple
 - [ ] Lint passes: `npm run lint`
 - [ ] Type checking passes: `npx tsc --noEmit`
 - [ ] Build succeeds: `npm run build`
-- [ ] Prisma validation passes: `npx prisma validate`
 
 ## Final Verification
 
