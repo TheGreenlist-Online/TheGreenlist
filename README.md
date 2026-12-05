@@ -70,17 +70,7 @@ IMPORTANT: This platform is designed for transparency, education, reporting, new
    # Edit .env.local with your configuration
    ```
 
-4. **Set up the database**
-   ```bash
-   # Generate Prisma client
-   npx prisma generate
-
-   # Push schema to database
-   npx prisma db push
-
-   # (Optional) Seed the database
-   npx prisma db seed
-   ```
+4. **Set up the database** using the reviewed SQL workflow in [Supabase Setup](docs/supabase-setup.md#5-database-setup).
 
 5. **Run the development server**
    ```bash
