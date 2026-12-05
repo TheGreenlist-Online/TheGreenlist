@@ -80,20 +80,6 @@ IMPORTANT: This platform is designed for transparency, education, reporting, new
 6. **Open your browser**
    Navigate to [http://localhost:3000](http://localhost:3000)
 
-### Database Schema
-
-The platform uses Prisma ORM with PostgreSQL. Key models include:
-
-- `User`: User accounts and profiles
-- `Post`: Forum posts and discussions
-- `Forum`: Discussion categories
-- `Business`: Business profiles and listings
-- `Review`: User reviews and ratings
-- `TransparencyReport`: Public accountability reports
-- `Ad` & `Affiliate`: Advertising and affiliate content
-- `News`: Aggregated news articles
-- `Subscription`: User subscription tiers
-
 ## Deployment
 
 ### Vercel Deployment
