@@ -99,7 +99,6 @@ Monitor Supabase usage through:
 - Check Supabase project status and connection pool settings
 
 ### Migration Issues
-- Run `npx prisma validate`
 - Test migrations on a staging environment first
 
 ### Performance Issues
