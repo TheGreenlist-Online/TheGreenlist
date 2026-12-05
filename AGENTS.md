@@ -52,7 +52,7 @@ This file defines the architecture, security, development, and compliance standa
 - `src/hooks/` - reusable React hooks and stateful data utilities.
 - `src/utils/` - utility functions, validators, formatters, and helpers.
 - `src/components/` - shared UI components and design system pieces.
-- `src/lib/` - shared libraries, API clients, Prisma helpers, and business logic.
+- `src/lib/` - shared libraries, API clients, Supabase helpers, and business logic.
 - `src/types/` - custom TypeScript types, enums, and domain models.
 - `src/admin/` - admin dashboard, moderation tools, and legal review interfaces.
 - `src/features/` - domain-specific feature modules such as forum, reports, news, business directory, ads.
