@@ -27,7 +27,7 @@ git clone https://github.com/TheGreenlist-Online/TheGreenlist.git
 cd TheGreenlist
 npm install
 cp .env.example .env.local
-npx prisma db push
+# Apply reviewed SQL migrations using docs/supabase-setup.md.
 npm run dev
 ```
 
