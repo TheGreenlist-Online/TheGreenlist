@@ -94,10 +94,7 @@ Only include callback paths that are actually used by the app.
 
 ## Post-Deployment Tasks
 
-1. **Database Migration**
-   ```bash
-   npx prisma migrate deploy
-   ```
+1. **Database Migration**: follow the reviewed SQL workflow in [Supabase Setup](supabase-setup.md#5-database-setup).
 
 2. **Seed Data** (optional)
    ```bash
