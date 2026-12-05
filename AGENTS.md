@@ -26,7 +26,7 @@ This file defines the architecture, security, development, and compliance standa
 - Use parameterized queries through Supabase clients and PostgreSQL RPCs; avoid raw SQL unless absolutely necessary.
 - Use secure headers and CSRF protections for forms and state-changing API calls.
 - Rate-limit public and authenticated endpoints to prevent abuse.
-- Scrub PII and metadata from anonymous reports and uploads.
+- Scrub PII and metadata from anonymous reports and uploads, except original COA PDFs, which remain unchanged in private storage with owner-scoped downloads.
 - Encrypt sensitive evidence payloads and follow secure storage practices.
 - Log moderation decisions, content flags, and administrative actions for auditability.
 
