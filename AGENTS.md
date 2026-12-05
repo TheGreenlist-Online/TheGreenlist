@@ -14,7 +14,7 @@ This file defines the architecture, security, development, and compliance standa
 
 ## Naming Conventions
 - Use `kebab-case` for file and folder names in React/Next apps.
-- Use `PascalCase` for React components and layout files.
+- Use `PascalCase` for React component names; keep Next.js layout files named `layout.tsx`.
 - Use `camelCase` for variables, function names, hooks, and object keys.
 - Use `SCREAMING_SNAKE_CASE` for environment variables and feature flags.
 - Prefix API route handlers with explicit domain concepts, e.g. `forum`, `reports`, `businesses`, `ads`, `admin`, `news`, `moderation`.
