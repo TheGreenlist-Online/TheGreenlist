@@ -57,7 +57,7 @@ This file defines the architecture, security, development, and compliance standa
 - `src/app/admin/` - admin dashboard, moderation tools, and legal review interfaces.
 - `src/features/` - domain-specific feature modules such as forum, reports, news, business directory, ads.
 - `public/` - static assets, icons, images, sitemap, robots.
-- `prisma/` - schema and migrations.
+- `supabase/migrations/` - SQL schema migrations.
 - `docker/` - Docker files, compose configs, deployment helpers.
 - `scripts/` - automation scripts for ingestion, maintenance, and CI utilities.
 
