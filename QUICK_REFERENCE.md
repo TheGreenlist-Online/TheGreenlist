@@ -11,16 +11,6 @@ npm start
 npm run lint
 ```
 
-### Database
-
-```bash
-npm run db:generate
-npm run db:push
-npm run db:migrate
-npm run db:studio
-npx prisma validate
-```
-
 ### DNS Management
 
 ```bash
