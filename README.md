@@ -37,7 +37,7 @@ IMPORTANT: This platform is designed for transparency, education, reporting, new
 - **Frontend**: Next.js App Router, React, TypeScript, TailwindCSS, Framer Motion
 - **Backend**: Next.js API Routes, PostgreSQL
 - **Auth**: Supabase Auth with server-verified sessions and PostgreSQL RLS
-- **Database**: Supabase/PostgreSQL with Prisma
+- **Database**: Supabase/PostgreSQL
 - **Storage**: Supabase
 - **AI**: Vercel AI Gateway (OpenAI-compatible client, streamed responses) for assistance and summarization
 - **Deployment**: Vercel, Docker, GitHub Actions
