@@ -117,7 +117,7 @@ This file defines the architecture, security, development, and compliance standa
 ## Testing Requirements
 - Add unit tests for utility functions, business logic, and API handlers.
 - Add integration tests for core workflows such as auth, forum actions, report submission, and admin moderation.
-- Validate Prisma schemas with migration tests or schema checks.
+- Validate Supabase SQL migrations with migration tests.
 - Use type-safe testing utilities and avoid brittle UI snapshots.
 - Include tests for security rules, access control, and content moderation workflows.
 
