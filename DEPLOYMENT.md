@@ -113,9 +113,8 @@ Also verify:
 ### Database Connection Errors
 
 1. Verify `DATABASE_URL`
-2. Run `npx prisma validate`
-3. Confirm Supabase project status
-4. Check Vercel runtime logs
+2. Confirm Supabase project status
+3. Check Vercel runtime logs
 
 ## Scope Guardrails
 
