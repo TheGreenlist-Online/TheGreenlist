@@ -136,7 +136,6 @@ This file defines the architecture, security, development, and compliance standa
 
 ## Anti-Defamation Safeguards
 - Treat allegations as unverified until the platform has reviewed them through editorial and legal workflows.
-- Label report and post statuses clearly: `Pending Review`, `Unverified`, `Verified`, `Resolved`.
 - Provide clear disclaimers on user-generated allegations and avoid publishing defamatory language as fact.
 - Support moderation review, evidence evaluation, and legal escalation for high-risk claims.
 - Implement a robust takedown and correction process for false or harmful statements.
