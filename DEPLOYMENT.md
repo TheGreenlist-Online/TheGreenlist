@@ -68,13 +68,7 @@ Only include callback paths that the app actually uses.
 
 ## Step 4: Setup Database
 
-Use Supabase/PostgreSQL for production.
-
-```bash
-npx prisma validate
-npx prisma generate
-npx prisma migrate deploy
-```
+Use Supabase/PostgreSQL for production; follow the reviewed SQL workflow in [Supabase Setup](docs/supabase-setup.md#5-database-setup).
 
 For development-only schema sync, use:
 
