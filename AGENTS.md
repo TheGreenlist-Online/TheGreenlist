@@ -23,7 +23,7 @@ This file defines the architecture, security, development, and compliance standa
 ## Security Rules
 - Enforce server-side authorization and role checks for all protected APIs.
 - Never trust client-side validation for security-critical logic.
-- Use parameterized queries through Prisma and avoid raw SQL unless absolutely necessary.
+- Use parameterized queries through Supabase clients and PostgreSQL RPCs; avoid raw SQL unless absolutely necessary.
 - Use secure headers and CSRF protections for forms and state-changing API calls.
 - Rate-limit public and authenticated endpoints to prevent abuse.
 - Scrub PII and metadata from anonymous reports and uploads.
