@@ -29,7 +29,7 @@ Before deploying The Green List to production, verify all items below are comple
 - [ ] Supabase/PostgreSQL database created
 - [ ] `DATABASE_URL` configured in Vercel
 - [ ] Database connection tested from production environment
-- [ ] Migrations applied with `npx prisma migrate deploy`
+- [ ] Reviewed Supabase SQL migrations applied according to the release plan
 - [ ] Backups enabled and tested
 
 ## Authentication
