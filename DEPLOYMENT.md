@@ -70,12 +70,6 @@ Only include callback paths that the app actually uses.
 
 Use Supabase/PostgreSQL for production; follow the reviewed SQL workflow in [Supabase Setup](docs/supabase-setup.md#5-database-setup).
 
-For development-only schema sync, use:
-
-```bash
-npx prisma db push
-```
-
 ## Step 5: Deploy to Vercel
 
 1. Import the repository in Vercel
