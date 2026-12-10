@@ -17,6 +17,19 @@ const MIN_USERNAME_LEN = 3
 const MAX_USERNAME_LEN = 30
 /** Postgres unique-violation. `profiles.username` is uniquely indexed. */
 const UNIQUE_VIOLATION = '23505'
+/** Postgres check-violation: username format constraint or reserved-name guard. */
+const CHECK_VIOLATION = '23514'
+/**
+ * Mirrors private.guard_reserved_username() so users get a clear message
+ * before the database rejects the write. The database remains authoritative;
+ * only the platform owner may hold these names.
+ */
+const RESERVED_USERNAMES = new Set([
+  'admin', 'administrator', 'owner', 'root', 'superuser', 'system', 'staff', 'support',
+  'help', 'moderator', 'mod', 'official', 'security', 'verified', 'api', 'null',
+  'greenlist', 'thegreenlist', 'the_greenlist', 'green_list', 'the_green_list',
+  'thegreenlist_online', 'greenlist_official', 'platform', 'team',
+])
 
 export async function PATCH(request: NextRequest) {
   try {
@@ -45,6 +58,9 @@ export async function PATCH(request: NextRequest) {
           { error: 'Username may only contain lowercase letters, numbers and underscores.', field: 'username' },
           { status: 400 },
         )
+      }
+      if (RESERVED_USERNAMES.has(value)) {
+        return NextResponse.json({ error: 'That username is reserved.', field: 'username' }, { status: 400 })
       }
       update.username = value
     }
@@ -117,6 +133,9 @@ export async function PATCH(request: NextRequest) {
       // against the field so the form can highlight it.
       if (error.code === UNIQUE_VIOLATION) {
         return NextResponse.json({ error: 'That username is already taken.', field: 'username' }, { status: 409 })
+      }
+      if (error.code === CHECK_VIOLATION && 'username' in update) {
+        return NextResponse.json({ error: 'That username is not available.', field: 'username' }, { status: 400 })
       }
       throw error
     }
