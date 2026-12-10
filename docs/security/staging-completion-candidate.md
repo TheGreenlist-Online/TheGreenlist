@@ -1,7 +1,17 @@
 # Hardened staging completion candidate
 
-Status: prepared and tested locally, **not applied to hosted staging**. This does
-not make PR #60 merge-ready and does not remove or bypass the live acceptance gate.
+Status: **applied to hosted staging on 2026-12-10** as migration
+`20261210220126_staging_completion_hardened`, with three documented guard
+adjustments (see `docs/operations/database-environments.md` on `main` / PR #66).
+This does not make PR #60 merge-ready and does not remove or bypass the live
+acceptance gate: hosted JWT/Storage/recovery tests are still required.
+
+Applied deviations (each made after the original guard correctly refused):
+1. One pre-existing Auth user allowed (the platform owner's own staging signup).
+2. Known post-review addition accepted: `public.reject_ai_audit_mutation()` and
+   trigger `ai_audit_immutable` (fingerprint sections 09/10/16 pinned to observed hashes).
+3. Final inventory counts raised by that addition (37 routines, 23 triggers).
+The applied payload was 171872 bytes. The reviewed candidate (SHA-256 below) is unchanged.
 
 ## Scope and safeguards
 
