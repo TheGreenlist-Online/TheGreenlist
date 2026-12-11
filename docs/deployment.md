@@ -94,7 +94,7 @@ Only include callback paths that are actually used by the app.
 
 ## Post-Deployment Tasks
 
-1. **Database Migration**: follow the reviewed SQL workflow in [Supabase Setup](supabase-setup.md#5-database-setup).
+1. **Verify Database Migration**: confirm the reviewed migrations from the Database step were applied before deployment. Do not reapply them here.
 
 2. **Test Functionality**
    - User registration/login
