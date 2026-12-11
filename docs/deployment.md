@@ -27,7 +27,7 @@ Secondary domain: `https://greenlist.online`
 
 3. **Database**
    - Use Supabase/PostgreSQL
-   - Run Prisma migrations or schema push according to the release plan
+   - Apply reviewed Supabase SQL migrations according to the release plan
 
 4. **Domain Configuration**
    - Add `thegreenlist.online` as the primary production domain in Vercel
@@ -94,29 +94,21 @@ Only include callback paths that are actually used by the app.
 
 ## Post-Deployment Tasks
 
-1. **Database Migration**
-   ```bash
-   npx prisma migrate deploy
-   ```
+1. **Verify Database Migration**: confirm the reviewed migrations from the Database step were applied before deployment. Do not reapply them here.
 
-2. **Seed Data** (optional)
-   ```bash
-   npx prisma db seed
-   ```
-
-3. **Test Functionality**
+2. **Test Functionality**
    - User registration/login
    - Forum navigation
    - Report pages
    - News pages
    - Public legal/support pages
 
-4. **Monitoring Setup**
+3. **Monitoring Setup**
    - Configure Vercel Analytics
    - Set up error tracking such as Sentry
    - Monitor database performance
 
-5. **Backup Configuration**
+4. **Backup Configuration**
    - Set up automated database backups
    - Configure backup retention
 
