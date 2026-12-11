@@ -60,7 +60,11 @@ export async function PATCH(request: NextRequest) {
         )
       }
       if (RESERVED_USERNAMES.has(value)) {
-        return NextResponse.json({ error: 'That username is reserved.', field: 'username' }, { status: 400 })
+        const { data: isOwner, error: ownerError } = await supabase.rpc('is_platform_owner')
+        if (ownerError) throw ownerError
+        if (isOwner !== true) {
+          return NextResponse.json({ error: 'That username is reserved.', field: 'username' }, { status: 400 })
+        }
       }
       update.username = value
     }
