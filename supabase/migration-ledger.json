@@ -1,0 +1,235 @@
+{
+  "generated": "2026-12-10",
+  "environments": {
+    "staging": "otmaxtjstvbfckpgbwdi",
+    "production": "idtnlninotxwqpznbwur"
+  },
+  "production_platform_versions_note": "Production also records 76 unnamed versions (00, 2017xxxx-20260302) with no statements; they predate this repository and cannot be replayed.",
+  "staging_baseline": [
+    {
+      "version": "20261106211724",
+      "name": "closed_staging_foundation",
+      "source": "PR #60 supabase/bootstrap/closed-staging"
+    },
+    {
+      "version": "20261210220126",
+      "name": "staging_completion_hardened",
+      "source": "PR #60 scripts/build-staging-completion.py + documented deviations"
+    }
+  ],
+  "shared_from": "20261210230000",
+  "repository_files": [
+    {
+      "file": "20260912213426_phase1_scalability_search_and_indexes.sql",
+      "repo_version": "20260912213426",
+      "production_version": "20260912213426",
+      "production_status": "applied",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20260912213610_correct_search_result_routes.sql",
+      "repo_version": "20260912213610",
+      "production_version": "20260912213507",
+      "production_status": "applied",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20260913061000_notifications_on_status_change.sql",
+      "repo_version": "20260913061000",
+      "production_version": null,
+      "production_status": "not recorded (applied outside migration history or superseded; verify by catalog, not filename)",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20260913062000_business_claim_submission_and_guards.sql",
+      "repo_version": "20260913062000",
+      "production_version": null,
+      "production_status": "not recorded (applied outside migration history or superseded; verify by catalog, not filename)",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20260913071000_unify_role_system.sql",
+      "repo_version": "20260913071000",
+      "production_version": null,
+      "production_status": "not recorded (applied outside migration history or superseded; verify by catalog, not filename)",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20260913094000_fix_report_status_casing.sql",
+      "repo_version": "20260913094000",
+      "production_version": null,
+      "production_status": "not recorded (applied outside migration history or superseded; verify by catalog, not filename)",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20260913120000_lock_down_table_privileges.sql",
+      "repo_version": "20260913120000",
+      "production_version": null,
+      "production_status": "not recorded (applied outside migration history or superseded; verify by catalog, not filename)",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20260915023500_repair_production_schema_connection_drift.sql",
+      "repo_version": "20260915023500",
+      "production_version": "20260915023324",
+      "production_status": "applied",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20260915031415_align_content_information_model.sql",
+      "repo_version": "20260915031415",
+      "production_version": "20260915031810",
+      "production_status": "applied",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20260915031906_qualify_business_document_storage_path.sql",
+      "repo_version": "20260915031906",
+      "production_version": "20260915031925",
+      "production_status": "applied",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20260915032015_optimize_education_attachment_policies.sql",
+      "repo_version": "20260915032015",
+      "production_version": "20260915032046",
+      "production_status": "applied",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20260928000000_add_correction_workflow.sql",
+      "repo_version": "20260928000000",
+      "production_version": "20261019035906",
+      "production_status": "applied",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20261006233439_harden_report_writes_and_public_rpc_limits.sql",
+      "repo_version": "20261006233439",
+      "production_version": "20261006233439",
+      "production_status": "applied",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20261006234128_enforce_client_write_quotas.sql",
+      "repo_version": "20261006234128",
+      "production_version": "20261019035642",
+      "production_status": "applied",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20261006234138_restrict_cross_user_role_rpc.sql",
+      "repo_version": "20261006234138",
+      "production_version": "20261019035650",
+      "production_status": "applied",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20261006234146_guard_content_review_fields.sql",
+      "repo_version": "20261006234146",
+      "production_version": "20261019035830",
+      "production_status": "applied",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20261017202824_private_coa_intake.sql",
+      "repo_version": "20261017202824",
+      "production_version": "20261017202824",
+      "production_status": "applied",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20261019040103_fix_profile_role_audit_uuid.sql",
+      "repo_version": "20261019040103",
+      "production_version": "20261019040232",
+      "production_status": "applied",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20261019040245_align_permission_role_comparison.sql",
+      "repo_version": "20261019040245",
+      "production_version": "20261019040314",
+      "production_status": "applied",
+      "staging_status": "captured by baseline"
+    },
+    {
+      "file": "20261210230000_public_onboarding_owner_authority.sql",
+      "repo_version": "20261210230000",
+      "production_version": "20261210230000",
+      "production_status": "applied",
+      "staging_status": "applied"
+    }
+  ],
+  "production_only": [
+    {
+      "production_version": "20260628033149",
+      "name": "mvp_storage_profile_trigger_indexes",
+      "note": "recorded in production, no repository file"
+    },
+    {
+      "production_version": "20260716003752",
+      "name": "secure_current_user_role_function_permissions",
+      "note": "recorded in production, no repository file"
+    },
+    {
+      "production_version": "20260716004400",
+      "name": "tighten_security_definer_function_permissions",
+      "note": "recorded in production, no repository file"
+    },
+    {
+      "production_version": "20260716004413",
+      "name": "secure_moderation_queue_rls_policies",
+      "note": "recorded in production, no repository file"
+    },
+    {
+      "production_version": "20260716192511",
+      "name": "create_education_resources",
+      "note": "recorded in production, no repository file"
+    },
+    {
+      "production_version": "20260722113955",
+      "name": "supabase_auth_role_lockdown",
+      "note": "recorded in production, no repository file"
+    },
+    {
+      "production_version": "20260722114030",
+      "name": "auth_advisor_hardening",
+      "note": "recorded in production, no repository file"
+    },
+    {
+      "production_version": "20260728041542",
+      "name": "ai_audit_logs",
+      "note": "recorded in production, no repository file"
+    },
+    {
+      "production_version": "20260805161152",
+      "name": "add_verified_facts_business_documents_drafts_news_automation_jobs",
+      "note": "recorded in production, no repository file"
+    },
+    {
+      "production_version": "20260805161516",
+      "name": "verified_facts_and_business_documents_rls",
+      "note": "recorded in production, no repository file"
+    },
+    {
+      "production_version": "20260824065008",
+      "name": "user_access_moderation_foundation",
+      "note": "recorded in production, no repository file"
+    },
+    {
+      "production_version": "20260915023349",
+      "name": "set_user_roles_view_security_invoker",
+      "note": "recorded in production, no repository file"
+    },
+    {
+      "production_version": "20260915024428",
+      "name": "align_nda_document_version_default",
+      "note": "recorded in production, no repository file"
+    },
+    {
+      "production_version": "20261010023757",
+      "name": "fix_null_search_public_content_result_limit",
+      "note": "recorded in production, no repository file"
+    }
+  ]
+}
