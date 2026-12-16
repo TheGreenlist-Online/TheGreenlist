@@ -27,7 +27,7 @@ Secondary domain: `https://greenlist.online`
 
 3. **Database**
    - Use Supabase/PostgreSQL
-   - Apply reviewed Supabase SQL migrations according to the release plan
+   - Apply only reviewed Supabase SQL migrations confirmed to be missing, then rerun the rollback smoke checks before deploying to Vercel. See the [production release plan](release-next-steps-2026-10-19.md#ordered-execution-plan).
 
 4. **Domain Configuration**
    - Add `thegreenlist.online` as the primary production domain in Vercel
