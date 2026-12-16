@@ -59,17 +59,7 @@ Only include callback paths that the app actually uses.
 
 ### 5. Database Setup
 
-#### Option A: Use Prisma with Supabase
-
-1. Get your database connection string from Supabase Dashboard > Settings > Database
-2. Update `DATABASE_URL` in your environment variables
-3. Run Prisma validation and migrations:
-   ```bash
-   npx prisma validate
-   npx prisma migrate deploy
-   ```
-
-#### Option B: Use Supabase SQL Editor
+#### Use Supabase SQL Editor
 
 1. Go to Supabase Dashboard > SQL Editor
 2. Apply reviewed SQL migrations if the repo provides them
@@ -109,8 +99,6 @@ Monitor Supabase usage through:
 - Check Supabase project status and connection pool settings
 
 ### Migration Issues
-- Check Prisma version compatibility
-- Run `npx prisma validate`
 - Test migrations on a staging environment first
 
 ### Performance Issues

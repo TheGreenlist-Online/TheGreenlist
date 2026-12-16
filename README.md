@@ -35,9 +35,9 @@ IMPORTANT: This platform is designed for transparency, education, reporting, new
 ## Tech Stack
 
 - **Frontend**: Next.js App Router, React, TypeScript, TailwindCSS, Framer Motion
-- **Backend**: Next.js API Routes, Prisma ORM, PostgreSQL
+- **Backend**: Next.js API Routes, PostgreSQL
 - **Auth**: Supabase Auth with server-verified sessions and PostgreSQL RLS
-- **Database**: Supabase/PostgreSQL with Prisma
+- **Database**: Supabase/PostgreSQL
 - **Storage**: Supabase
 - **AI**: Vercel AI Gateway (OpenAI-compatible client, streamed responses) for assistance and summarization
 - **Deployment**: Vercel, Docker, GitHub Actions
@@ -70,17 +70,7 @@ IMPORTANT: This platform is designed for transparency, education, reporting, new
    # Edit .env.local with your configuration
    ```
 
-4. **Set up the database**
-   ```bash
-   # Generate Prisma client
-   npx prisma generate
-
-   # Push schema to database
-   npx prisma db push
-
-   # (Optional) Seed the database
-   npx prisma db seed
-   ```
+4. **Set up the database** using the reviewed SQL workflow in [Supabase Setup](docs/supabase-setup.md#5-database-setup).
 
 5. **Run the development server**
    ```bash
@@ -89,20 +79,6 @@ IMPORTANT: This platform is designed for transparency, education, reporting, new
 
 6. **Open your browser**
    Navigate to [http://localhost:3000](http://localhost:3000)
-
-### Database Schema
-
-The platform uses Prisma ORM with PostgreSQL. Key models include:
-
-- `User`: User accounts and profiles
-- `Post`: Forum posts and discussions
-- `Forum`: Discussion categories
-- `Business`: Business profiles and listings
-- `Review`: User reviews and ratings
-- `TransparencyReport`: Public accountability reports
-- `Ad` & `Affiliate`: Advertising and affiliate content
-- `News`: Aggregated news articles
-- `Subscription`: User subscription tiers
 
 ## Deployment
 

@@ -68,19 +68,7 @@ Only include callback paths that the app actually uses.
 
 ## Step 4: Setup Database
 
-Use Supabase/PostgreSQL for production.
-
-```bash
-npx prisma validate
-npx prisma generate
-npx prisma migrate deploy
-```
-
-For development-only schema sync, use:
-
-```bash
-npx prisma db push
-```
+Use Supabase/PostgreSQL for production; follow the reviewed SQL workflow in [Supabase Setup](docs/supabase-setup.md#5-database-setup).
 
 ## Step 5: Deploy to Vercel
 
@@ -125,9 +113,8 @@ Also verify:
 ### Database Connection Errors
 
 1. Verify `DATABASE_URL`
-2. Run `npx prisma validate`
-3. Confirm Supabase project status
-4. Check Vercel runtime logs
+2. Confirm Supabase project status
+3. Check Vercel runtime logs
 
 ## Scope Guardrails
 
