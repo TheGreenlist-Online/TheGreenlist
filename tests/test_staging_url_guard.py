@@ -17,7 +17,7 @@ guard = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = guard
 SPEC.loader.exec_module(guard)
 HOST = "db.otmaxtjstvbfckpgbwdi.supabase.co"
-BASE = f"postgresql://readonly:synthetic@{HOST}:5432/postgres"
+BASE = f"postgresql://greenlist_staging_validator:synthetic@{HOST}:5432/postgres"
 # RFC 2606 invalid-domain fixtures, never real provider endpoints.
 POOLER = guard.SessionPooler("session-pooler.example.invalid", "staging_validator")
 POOL_BASE = ("postgresql://staging_validator.otmaxtjstvbfckpgbwdi:synthetic@"
@@ -49,6 +49,13 @@ class StagingUrlGuardTest(unittest.TestCase):
                 self.assertTrue(guard.approved_url(url))
                 self.assertEqual(self.cli(url).returncode, 0)
 
+    def test_direct_route_rejects_every_other_login(self):
+        for role in ('postgres', 'service_role', 'anon', 'authenticated', 'readonly'):
+            with self.subTest(role=role):
+                url = BASE.replace('greenlist_staging_validator', role)
+                self.assertFalse(guard.approved_url(url))
+                self.assertEqual(self.cli(url).returncode, 1)
+
     def test_routing_and_tls_overrides_rejected_for_both_routes(self):
         for base in (BASE, POOL_BASE):
             for query in ("hostaddr=203.0.113.1", "host=elsewhere.example",
@@ -69,18 +76,18 @@ class StagingUrlGuardTest(unittest.TestCase):
                     BASE + "#fragment", BASE + "#", BASE.replace(":5432", ":6543"),
                     BASE.replace(":5432", ":invalid"), BASE.replace(":5432", ":05432"),
                     BASE.replace("/postgres", "/other"), BASE.replace("/postgres", "/host%3Devil"),
-                    BASE.replace("readonly", "user%40other"), BASE.replace("synthetic", "%ZZ"),
+                    BASE.replace("greenlist_staging_validator", "user%40other"), BASE.replace("synthetic", "%ZZ"),
                     BASE.replace("synthetic", "x%00y"), BASE.replace("synthetic", "x%0ay"),
                     BASE.replace("synthetic", "x%7fy"), BASE.replace("synthetic", "x@y"),
                     BASE.replace("synthetic", "x\\y"), BASE.replace("synthetic", ""),
                     BASE + "\n", "\t" + BASE, BASE.replace(HOST, HOST + ",elsewhere.example"),
-                    BASE.replace("readonly:synthetic@", "")):
+                    BASE.replace("greenlist_staging_validator:synthetic@", "")):
             with self.subTest(url=url):
                 self.assertFalse(guard.approved_url(url, session_pooler=POOLER))
                 self.assertNotEqual(self.cli(url).returncode, 0)
 
-    def test_session_pooler_is_disabled_in_actual_entrypoint(self):
-        self.assertIsNone(guard.APPROVED_SESSION_POOLER)
+    def test_unapproved_pooler_is_disabled_in_actual_entrypoint(self):
+        self.assertEqual(guard.APPROVED_SESSION_POOLER, guard.CANDIDATE_SESSION_POOLER)
         self.assertFalse(guard.approved_url(POOL_BASE))
         result = self.cli(POOL_BASE, {
             "STAGING_POOLER_HOST": POOLER.hostname,
@@ -116,17 +123,17 @@ class StagingUrlGuardTest(unittest.TestCase):
             with self.subTest(url=url):
                 self.assertFalse(guard.approved_url(url, session_pooler=POOLER))
 
-    def test_reported_endpoint_candidate_is_exact_and_remains_disabled(self):
+    def test_verified_endpoint_is_exact_and_entrypoint_accepts_it(self):
         candidate = guard.CANDIDATE_SESSION_POOLER
         self.assertEqual(candidate.hostname, "aws-0-us-east-2.pooler.supabase.com")
         self.assertEqual(candidate.port, 5432)
         self.assertEqual(candidate.role, "greenlist_staging_validator")
         url = (f"postgresql://{candidate.role}.otmaxtjstvbfckpgbwdi:synthetic@"
                f"{candidate.hostname}:{candidate.port}/postgres?sslmode=require")
-        # Parser-only injection, never a network operation or runtime activation.
+        # Synthetic credentials only; entrypoint performs no network access.
         self.assertTrue(guard.approved_url(url, session_pooler=candidate))
         self.assertFalse(guard.approved_url(url))
-        self.assertEqual(self.cli(url).returncode, 1)
+        self.assertEqual(self.cli(url).returncode, 0)
         for changed in (
             url.replace("otmaxtjstvbfckpgbwdi", "idtnlninotxwqpznbwur"),
             url.replace("greenlist_staging_validator", "postgres"),
@@ -139,6 +146,7 @@ class StagingUrlGuardTest(unittest.TestCase):
         ):
             with self.subTest(url=changed):
                 self.assertFalse(guard.approved_url(changed, session_pooler=candidate))
+                self.assertEqual(self.cli(changed).returncode, 1)
 
     def test_session_pooler_cannot_be_reconfigured_to_transaction_port(self):
         for port in (6543, 5433, "5432", True, None):
@@ -188,10 +196,12 @@ class StagingUrlGuardTest(unittest.TestCase):
         self.assertIn("ref: ${{ github.sha }}", self.live_workflow)
         self.assertIn("persist-credentials: false", self.live_workflow)
         self.assertEqual(self.live_workflow.count("secrets.STAGING_DATABASE_URL"), 1)
+        self.assertLess(self.live_workflow.index("staging-validator-identity.sql"),
+                        self.live_workflow.index("catalog-fingerprint.sql"))
 
     def test_inherited_libpq_environment_is_cleared(self):
         sanitation = self.live_workflow.split("# Clear inherited libpq routing, service and TLS overrides.")[1].split(
-            "          psql "
+            "          if ! psql "
         )[0]
         command = textwrap.dedent(sanitation) + """
 test -z "${PGHOSTADDR+x}"

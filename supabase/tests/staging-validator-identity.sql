@@ -1,5 +1,5 @@
--- Read-only authority preflight for a prospective validator, not provisioning.
--- Not wired into a hosted workflow. No login, membership, grants, or ACL repair.
+-- Read-only authority preflight for the dedicated validator, not provisioning.
+-- Run before the catalog read in the same authenticated protected workflow session.
 -- This cannot establish provider/project identity: database "postgres" and
 -- cluster_name "main" are not unique project identifiers. Separately verify the
 -- exact pooler username against independently verified provider project metadata.

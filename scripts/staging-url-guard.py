@@ -1,8 +1,7 @@
 """Validate staging routing without connecting or printing connection details.
 
-Session-pooler support is prepared for credential-free tests only. The reported
-endpoint is a disabled candidate until its project binding and dedicated role are
-verified; neither a URL nor an environment variable can supply that approval.
+The independently verified staging endpoint and dedicated validator login are
+pinned. Routing validation is not proof of hosted identity or privileges.
 """
 from dataclasses import dataclass
 import os
@@ -23,9 +22,9 @@ class SessionPooler:
     port: int = 5432
 
 
-# Supplied by the operator on 2026-11-09; not independently verified against the
-# project's Connect dialog. The role name is proposed, not a provisioned login.
-# Never use this candidate automatically if APPROVED_SESSION_POOLER is absent.
+# Verified against TheGreenlist-Staging's authenticated Connect dialog on
+# 2026-12-16. The dedicated login exists; the hosted workflow must separately
+# verify the authentic session identity before reading the catalog.
 CANDIDATE_SESSION_POOLER = SessionPooler(
     hostname="aws-0-us-east-2.pooler.supabase.com",
     role="greenlist_staging_validator",
@@ -33,10 +32,8 @@ CANDIDATE_SESSION_POOLER = SessionPooler(
 )
 
 
-# Intentionally disabled. Do not derive a pooler host from the project's region,
-# accept a suffix wildcard, or load this trust decision from runner inputs.
-# A reviewed endpoint must also be tested with the dedicated login's real grants.
-APPROVED_SESSION_POOLER: SessionPooler | None = None
+# Do not derive a host from region or allow runner inputs to change this pin.
+APPROVED_SESSION_POOLER = CANDIDATE_SESSION_POOLER
 
 
 def approved_url(raw: str, *, session_pooler: SessionPooler | None = None) -> bool:
@@ -70,7 +67,7 @@ def approved_url(raw: str, *, session_pooler: SessionPooler | None = None) -> bo
         endpoint = u.netloc.rsplit("@", 1)[-1]
         if u.hostname == DIRECT_HOST:
             return bool(
-                re.fullmatch(ROLE_PATTERN, u.username)
+                u.username == APPROVED_SESSION_POOLER.role
                 and endpoint in (DIRECT_HOST, DIRECT_HOST + ":5432")
             )
         if session_pooler is None:

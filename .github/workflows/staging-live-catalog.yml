@@ -36,8 +36,13 @@ jobs:
           # Clear inherited libpq routing, service and TLS overrides.
           for name in ${!PG@}; do unset "$name"; done
           export PGSSLMODE=require PGCONNECT_TIMEOUT=10
-          psql "$STAGING_DATABASE_URL" -X -q -A -t -v ON_ERROR_STOP=1 \
-            -f supabase/bootstrap/staging/catalog-fingerprint.sql > catalog-actual.json
+          # Identity check and catalog read run in the same authenticated session.
+          if ! psql "$STAGING_DATABASE_URL" -X -q -A -t -v ON_ERROR_STOP=1 \
+            -f supabase/tests/staging-validator-identity.sql \
+            -f supabase/bootstrap/staging/catalog-fingerprint.sql > catalog-actual.json 2>/dev/null; then
+            echo "::error title=BLOCKED R1::Staging validator identity or catalog read failed"
+            exit 1
+          fi
           python3 scripts/check-catalog-fingerprint.py catalog-actual.json | tee catalog-result.json
       - name: Upload only the sanitized comparison
         if: always()

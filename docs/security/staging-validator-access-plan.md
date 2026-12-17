@@ -1,5 +1,12 @@
 # Staging validator access and negative-test plan
 
+## 2026-12-16: controlled endpoint and validator update
+
+The original plan below is retained as historical context. The staging project's authenticated Connect dialog independently confirmed `aws-0-us-east-2.pooler.supabase.com:5432`, database `postgres`, tenant `otmaxtjstvbfckpgbwdi`. The dedicated `greenlist_staging_validator` login exists; the operator reported a successful TLS login and read-only transaction setting. Connector catalog inspection found zero role memberships, owned application relations, table-level reads/writes, application SECURITY DEFINER executions, or schema CREATE privileges in the inspected schemas. Column-level SELECT is limited to the fingerprint's role catalog, role permissions and Storage bucket configuration columns. This is not a full hosted negative-test run.
+
+The reviewed URL guard now pins this exact session pooler and dedicated project-qualified username; the direct route also requires the dedicated validator role. The protected main-only workflow runs the identity preflight before the catalog query in the same session; untrusted PR CI remains credential-free and the hosted acceptance gate remains fail-closed. Owner entry of `STAGING_DATABASE_URL` is intended for the protected `staging-catalog` GitHub environment restricted to main; do not store it as a repository-wide or Vercel secret. The workflow cannot run from this unmerged PR; no merge or change to main is implied. An exact-head review, actual validator session and full hosted Auth/JWT/Storage/recovery verification are still required. No production changes or COA activation are authorized.
+
+
 Status: **candidate and disposable tests only; no validator identity or hosted permissions provisioned**.
 This plan does not establish hosted acceptance or authorize an access change.
 Target: staging `otmaxtjstvbfckpgbwdi`. Production is excluded.
