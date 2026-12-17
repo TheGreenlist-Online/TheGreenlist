@@ -17,6 +17,8 @@ jobs:
       PRODUCTION_PROJECT_REF: idtnlninotxwqpznbwur
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Verify migration sources and isolation contract
         shell: bash
         run: |

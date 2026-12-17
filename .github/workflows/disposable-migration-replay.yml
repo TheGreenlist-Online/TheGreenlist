@@ -28,6 +28,8 @@ jobs:
       PGDATABASE: migration_scratch
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Verify future function default privileges (PostgreSQL 17)
         run: |
           psql -X -v ON_ERROR_STOP=1 \

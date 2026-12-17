@@ -197,7 +197,7 @@ class StagingUrlGuardTest(unittest.TestCase):
         self.assertIn("persist-credentials: false", self.live_workflow)
         self.assertEqual(self.live_workflow.count("secrets.STAGING_DATABASE_URL"), 1)
         self.assertLess(self.live_workflow.index("staging-validator-identity.sql"),
-                        self.live_workflow.index("catalog-fingerprint.sql"))
+                        self.live_workflow.index('-f "$RUNNER_TEMP/live.sql"'))
 
     def test_inherited_libpq_environment_is_cleared(self):
         sanitation = self.live_workflow.split("# Clear inherited libpq routing, service and TLS overrides.")[1].split(

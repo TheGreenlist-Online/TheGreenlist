@@ -172,3 +172,16 @@ inputs, preserving the disposable baseline separately. The runtime pooler
 allowlist stays disabled pending this review. Before enabling live execution,
 pin the approved endpoint and insist on the validator identity for every
 allowed route; verify the GitHub environment protections and secret scope.
+
+## Hosted delta review
+
+The manual main workflow checks the three validator SELECT policies in the same
+repeatable-read snapshot as category 11. Only the exact two role metadata rules
+and four-bucket rule in scripts/live-catalog.py are separated from that category.
+Missing or changed rules abort the read. All other drift remains subject to review.
+
+Staging-only public.notes is a separate unresolved difference. Keep it in scope
+until its owner approves removal or a reviewed migration. Preserve captured hashes.
+Reconcile subsequent migrations by isolated replay and review each category diff.
+Readiness stays BLOCKED pending protected live comparison, hosted Auth/JWT and
+Storage authorization evidence and an isolated restore with verified recovery.
