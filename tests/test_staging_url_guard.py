@@ -10,6 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/staging-baseline-gate.yml"
+LIVE_WORKFLOW = ROOT / ".github/workflows/staging-live-catalog.yml"
 SCRIPT = ROOT / "scripts/staging-url-guard.py"
 SPEC = importlib.util.spec_from_file_location("staging_url_guard", SCRIPT)
 guard = importlib.util.module_from_spec(SPEC)
@@ -27,6 +28,7 @@ class StagingUrlGuardTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.workflow = WORKFLOW.read_text()
+        cls.live_workflow = LIVE_WORKFLOW.read_text()
 
     def cli(self, url, extra_env=None):
         result = subprocess.run(
@@ -162,21 +164,34 @@ class StagingUrlGuardTest(unittest.TestCase):
                     session_pooler=guard.SessionPooler(host, POOLER.role)))
 
     def test_credentials_are_not_guard_arguments_or_output(self):
-        self.assertIn("python3 scripts/staging-url-guard.py\n", self.workflow)
+        self.assertIn("python3 scripts/staging-url-guard.py\n", self.live_workflow)
         self.assertNotIn("def approved_url", self.workflow)
         self.assertEqual(self.cli(BASE).stdout, "")
         self.assertEqual(self.cli(POOL_BASE).stderr, "")
 
     def test_readiness_gate_remains_fail_closed(self):
         self.assertIn("needs: catalog", self.workflow)
-        self.assertIn('if [ "$CATALOG_RESULT" != "success" ]; then', self.workflow)
         self.assertIn("BLOCKED_HOSTED_ACCEPTANCE", self.workflow)
         self.assertTrue(self.workflow.rstrip().endswith("exit 1"))
         self.assertNotIn("continue-on-error", self.workflow)
 
+    def test_pr_job_has_no_staging_secrets_or_protected_environment(self):
+        self.assertIn("pull_request:", self.workflow)
+        for marker in ("secrets.", "STAGING_DATABASE_URL", "environment:", "psql "):
+            self.assertNotIn(marker, self.workflow)
+
+    def test_live_workflow_is_manual_and_pinned_to_trusted_main(self):
+        self.assertIn("workflow_dispatch:", self.live_workflow)
+        self.assertNotIn("pull_request", self.live_workflow)
+        self.assertIn("github.ref == 'refs/heads/main'", self.live_workflow)
+        self.assertIn("environment: staging-catalog", self.live_workflow)
+        self.assertIn("ref: ${{ github.sha }}", self.live_workflow)
+        self.assertIn("persist-credentials: false", self.live_workflow)
+        self.assertEqual(self.live_workflow.count("secrets.STAGING_DATABASE_URL"), 1)
+
     def test_inherited_libpq_environment_is_cleared(self):
-        sanitation = self.workflow.split("# Clear inherited libpq routing, service and TLS overrides.")[1].split(
-            "          sudo apt-get"
+        sanitation = self.live_workflow.split("# Clear inherited libpq routing, service and TLS overrides.")[1].split(
+            "          psql "
         )[0]
         command = textwrap.dedent(sanitation) + """
 test -z "${PGHOSTADDR+x}"

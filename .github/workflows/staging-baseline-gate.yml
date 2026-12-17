@@ -2,7 +2,6 @@ name: Staging baseline gate
 on:
   pull_request:
     branches: [main]
-  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -10,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   catalog:
-    name: R1 live catalog verification
+    name: Static staging checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -37,33 +36,12 @@ jobs:
           PY
       - name: Test staging URL isolation without credentials
         run: python3 -m unittest discover -s tests -p 'test_staging_url_guard.py'
-      - name: R1 live schema gate
-        env:
-          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ -z "${STAGING_DATABASE_URL:-}" ]; then
-            echo "::error title=BLOCKED R1::STAGING_DATABASE_URL secret is missing; live schema cannot be verified"
-            exit 1
-          fi
-          python3 scripts/staging-url-guard.py
-          # Clear inherited libpq routing, service and TLS overrides.
-          for name in ${!PG@}; do unset "$name"; done
-          export PGSSLMODE=require PGCONNECT_TIMEOUT=10
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-client >/dev/null
-          psql "$STAGING_DATABASE_URL" -X -q -A -t -v ON_ERROR_STOP=1 \
-            -f supabase/bootstrap/staging/catalog-fingerprint.sql > catalog-actual.json
-          python3 scripts/check-catalog-fingerprint.py catalog-actual.json | tee catalog-result.json
       - name: Upload non-secret inventory
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: staging-baseline-inventory
-          path: |
-            baseline-gate.json
-            catalog-result.json
+          path: baseline-gate.json
           if-no-files-found: ignore
 
   baseline:
@@ -73,15 +51,7 @@ jobs:
     needs: catalog
     if: ${{ always() }}
     steps:
-      - name: Require catalog, hosted acceptance, and recovery
-        env:
-          CATALOG_RESULT: ${{ needs.catalog.result }}
-        shell: bash
+      - name: Require protected hosted acceptance and recovery
         run: |
-          set -euo pipefail
-          if [ "$CATALOG_RESULT" != "success" ]; then
-            echo "::error title=BLOCKED_CATALOG::Live catalog verification did not succeed. See the catalog job."
-            exit 1
-          fi
-          echo "::error title=BLOCKED_HOSTED_ACCEPTANCE::Live catalog verification passed. Hosted Auth/JWT, Storage HTTP isolation, and isolated recovery acceptance remain unimplemented."
+          echo "::error title=BLOCKED_HOSTED_ACCEPTANCE::PR checks are credential-free. Protected catalog, hosted Auth/JWT, Storage HTTP and recovery acceptance evidence is still required."
           exit 1

@@ -136,3 +136,39 @@ Current phase one accepts private originals only. Extraction, human review tooli
 - The two targeted COA API/intake test files passed.
 - The broader npm test run passed seven test files and could not load three database test files because @electric-sql/pglite is absent from the provided node_modules. No full-suite pass is claimed.
 - No live upload, baseline restore, real-user authorization test or recovery acceptance was performed. The live workflow still cannot pass: the connection secret is absent and full semantic/role/recovery gates remain unimplemented.
+
+### Protected catalog execution and December 16 evidence
+
+Pull requests run credential-free checks. The readiness job still blocks
+until hosted Auth/JWT, Storage HTTP and isolated recovery evidence is reviewed.
+The separate live catalog workflow is manual, main-only and checks out its
+triggering commit. Before configuring a credential, require independent review,
+restrict the GitHub environment `staging-catalog` to the protected main branch
+and require environment approval. Keep `STAGING_DATABASE_URL` out of
+repository-level and organization-level secrets available to PR jobs. The
+workflow declaration alone does not configure these GitHub settings.
+
+The operator confirmed the exact staging session pooler and authenticated via
+TLS as the dedicated staging validator with a read-only transaction. Through
+that login the scoped SELECT policies returned 6 role rows, 42 permission
+mappings and four application bucket metadata rows. The policies are
+`greenlist_staging_validator_role_catalog_select`,
+`greenlist_staging_validator_role_permissions_select` and
+`greenlist_staging_validator_bucket_metadata_select`. They are staging-specific
+and must not be copied to production. This was not a GitHub Actions run.
+
+A connector-side snapshot differs from the checked-in baseline in sections
+02–11 (including the reference-column grants and policies), 13 and 16.
+Policy count is 97 versus 93; the three new policies do not explain the
+whole difference. The three reference-data fingerprints matched. The
+connector uses a different database identity than the validator and does not
+establish byte-for-byte equivalence with the eventual protected run.
+
+Do not regenerate the expected fingerprint from live staging to make the
+gate pass. Reconcile the reviewed baseline, the documented completed staging
+and onboarding changes, and the validator-only grants and policies. Establish
+the expected hosted fingerprint from that reviewed record and replayable
+inputs, preserving the disposable baseline separately. The runtime pooler
+allowlist stays disabled pending this review. Before enabling live execution,
+pin the approved endpoint and insist on the validator identity for every
+allowed route; verify the GitHub environment protections and secret scope.

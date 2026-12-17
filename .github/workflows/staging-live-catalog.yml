@@ -1,0 +1,48 @@
+name: Protected staging catalog
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: protected-staging-catalog
+  cancel-in-progress: false
+jobs:
+  catalog:
+    name: Staging catalog only
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging-catalog
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Install Postgres client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+      - name: R1 live schema gate
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${STAGING_DATABASE_URL:-}" ]; then
+            echo "::error title=BLOCKED R1::STAGING_DATABASE_URL secret is missing; live schema cannot be verified"
+            exit 1
+          fi
+          python3 scripts/staging-url-guard.py
+          # Clear inherited libpq routing, service and TLS overrides.
+          for name in ${!PG@}; do unset "$name"; done
+          export PGSSLMODE=require PGCONNECT_TIMEOUT=10
+          psql "$STAGING_DATABASE_URL" -X -q -A -t -v ON_ERROR_STOP=1 \
+            -f supabase/bootstrap/staging/catalog-fingerprint.sql > catalog-actual.json
+          python3 scripts/check-catalog-fingerprint.py catalog-actual.json | tee catalog-result.json
+      - name: Upload only the sanitized comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-live-catalog-result
+          path: catalog-result.json
+          if-no-files-found: ignore
