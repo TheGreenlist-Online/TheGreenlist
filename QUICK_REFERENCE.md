@@ -25,9 +25,15 @@ npm run dns:setup-all
 ```bash
 git clone https://github.com/TheGreenlist-Online/TheGreenlist.git
 cd TheGreenlist
-npm install
+npm ci
 cp .env.example .env.local
-# Apply reviewed SQL migrations using docs/supabase-setup.md.
+```
+
+Before starting the app, follow the [Supabase setup guide](docs/supabase-setup.md) to configure an isolated non-production project, verify its project identity, and complete the reviewed schema and access checks in that same project. The example file contains production URLs and placeholder values; do not run it unchanged. Keep `COA_INTAKE_ENABLED=false` and omit privileged keys unless a specific staging-only test requires them.
+
+Only after the setup checks pass:
+
+```bash
 npm run dev
 ```
 
@@ -40,20 +46,19 @@ npm run dev
 - Porkbun: `https://porkbun.com`
 - Supabase: `https://app.supabase.com`
 
-## Environment Variables Needed
+## Local environment variables
+
+Use real browser-safe credentials from your isolated non-production project (placeholders below must be replaced before launch):
 
 ```env
-NEXT_PUBLIC_SITE_URL=https://thegreenlist.online
-NEXT_PUBLIC_DOMAIN=thegreenlist.online
-NEXT_PUBLIC_SECONDARY_DOMAIN=greenlist.online
-NEXTAUTH_URL=https://thegreenlist.online
-NEXTAUTH_SECRET=replace-with-production-secret
-PORKBUN_DOMAIN=thegreenlist.online
-DATABASE_URL=postgresql://...
-SUPABASE_URL=your-supabase-project-url
-SUPABASE_ANON_KEY=your-supabase-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_SUPABASE_URL=https://<non-production-project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<non-production-publishable-key>
+COA_INTAKE_ENABLED=false
 ```
+
+Use `NEXT_PUBLIC_SUPABASE_ANON_KEY` only as a legacy fallback. No production keys, privileged credentials or direct database URL are required for ordinary local browsing. Never commit `.env.local`.
 
 ## Auth and Supabase Redirects
 
