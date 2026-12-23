@@ -67,12 +67,12 @@ IMPORTANT: This platform is designed for transparency, education, reporting, new
 3. **Set up environment variables**
    ```bash
    cp .env.example .env.local
-   # Edit .env.local with your configuration
+   # Replace production URLs/placeholders with isolated non-production settings.
    ```
 
-4. **Set up the database** using the reviewed SQL workflow in [Supabase Setup](docs/supabase-setup.md#5-database-setup).
+4. **Verify the non-production project and set up the database** (do not replay historical migrations blindly) using the reviewed SQL workflow in [Supabase Setup](docs/supabase-setup.md#5-database-setup).
 
-5. **Run the development server**
+5. **Run the development server only after environment and baseline checks pass**
    ```bash
    npm run dev
    ```
