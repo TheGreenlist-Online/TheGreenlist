@@ -51,6 +51,10 @@ export const LEGAL_NAV: readonly NavItem[] = [
   { label: 'Privacy Policy', href: '/legal/privacy', purpose: '' },
   { label: 'FTC Disclosures', href: '/legal/ftc', purpose: '' },
   { label: 'DMCA', href: '/legal/dmca', purpose: '' },
+  { label: 'Acceptable Use', href: '/legal/acceptable-use', purpose: '' },
+  { label: 'Disclaimer', href: '/legal/disclaimer', purpose: '' },
+  { label: 'Accessibility', href: '/legal/accessibility', purpose: '' },
+  { label: 'Report a problem', href: '/legal/submit', purpose: '' },
   { label: 'Contact', href: '/contact', purpose: '' },
 ] as const
 

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
+import { POLICY_VERSIONS } from '@/lib/legal/config'
 import { COA_BUCKET, COA_UUID, IntakeError, optionalClaim, persistCoa, readBoundedBody, validatePdf, type CoaExisting } from '@/lib/coa/intake'
 
 export const runtime = 'nodejs'
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
     if (!contentType.startsWith('multipart/form-data;')) throw new IntakeError(400, 'Use the PDF submission form.')
     const body = await readBoundedBody(request)
     const form = await new Response(body as BodyInit, { headers: { 'content-type': contentType } }).formData().catch(() => { throw new IntakeError(400, 'The submission form could not be read.') })
-    const allowed = new Set(['id', 'pdf', 'product', 'batch', 'consent'])
+    const allowed = new Set(['id', 'pdf', 'product', 'batch', 'consent', 'private_ack', 'publication_consent'])
     for (const key of Array.from(form.keys())) {
       if (!allowed.has(key) || form.getAll(key).length !== 1) throw new IntakeError(400, 'Unexpected or repeated submission field.')
     }
@@ -27,6 +28,9 @@ export async function POST(request: Request) {
     const id = typeof rawId === 'string' ? rawId.toLowerCase() : rawId
     if (typeof id !== 'string' || !COA_UUID.test(id)) throw new IntakeError(400, 'Invalid submission reference.')
     if (form.get('consent') !== 'yes') throw new IntakeError(400, 'Confirm permission to submit the original PDF privately.')
+    if (form.get('private_ack') !== 'yes') throw new IntakeError(400, 'Acknowledge that the PDF is processed privately and is not published on receipt.')
+    const publicationConsent = form.get('publication_consent')
+    if (publicationConsent !== null && publicationConsent !== 'yes' && publicationConsent !== 'no') throw new IntakeError(400, 'Invalid publication approval.')
     const file = form.get('pdf')
     if (!(file instanceof File)) throw new IntakeError(400, 'Choose one PDF.')
     const bytes = new Uint8Array(await file.arrayBuffer())
@@ -36,8 +40,12 @@ export async function POST(request: Request) {
       source_sha256: createHash('sha256').update(bytes).digest('hex'), file_size: bytes.length,
       product_name_reported: optionalClaim(form.get('product'), 'Product name'),
       batch_identifier_reported: optionalClaim(form.get('batch'), 'Batch identifier'),
+      publication_consent: publicationConsent === 'yes',
     }
     const admin = createSupabaseAdminClient()
+    const { data: acceptance } = await admin.from('policy_acceptances').select('accepted_at').eq('user_id', user.id)
+      .eq('terms_version', POLICY_VERSIONS.terms).eq('privacy_version', POLICY_VERSIONS.privacy).maybeSingle()
+    if (!acceptance) throw new IntakeError(403, 'Accept the current Terms of Service and Privacy Policy at /legal/accept before submitting.')
     const receipt = await persistCoa({
       async reserve(row) {
         const { error: insertError } = await admin.from('coa_reports').insert(row)
