@@ -12,7 +12,7 @@ const pdf = '%PDF-1.7\nOriginal source\n%%EOF\n'
 const compile = file => ts.transpileModule(fs.readFileSync(new URL(file, import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
 const postCode = compile('../src/app/api/coa/route.ts')
 const getCode = compile('../src/app/api/coa/[id]/source/route.ts')
-function harness({ enabled = true, actor = user, dbError = null, uploadError = null, row = null } = {}) {
+function harness({ enabled = true, actor = user, dbError = null, uploadError = null, row = null, accepted = true } = {}) {
   const calls = []
   const client = { auth: { getUser: async () => ({ data: { user: actor } }) }, from(table) {
     calls.push(['table', table])
@@ -21,7 +21,7 @@ function harness({ enabled = true, actor = user, dbError = null, uploadError = n
       update(value) { calls.push(['update', value]); return query },
       select() { return query }, eq(key, value) { calls.push(['eq', key, value]); return query },
       async single() { return { data: { id }, error: null } },
-      async maybeSingle() { return { data: row, error: null } },
+      async maybeSingle() { return { data: table === 'policy_acceptances' ? (accepted ? { accepted_at: 'now' } : null) : row, error: null } },
       then(resolve) { resolve({ error: null }) },
     }
     return query
@@ -38,6 +38,7 @@ function harness({ enabled = true, actor = user, dbError = null, uploadError = n
         if (name === 'node:crypto') return { createHash }
         if (name === 'next/server') return { NextResponse: Response }
         if (name === '@/lib/coa/intake') return intake
+        if (name === '@/lib/legal/config') return { POLICY_VERSIONS: { terms: 't', privacy: 'p' } }
         if (name === '@/lib/supabase/server') return { createSupabaseServerClient: async () => client }
         if (name === '@/lib/supabase/admin') return { createSupabaseAdminClient: () => admin }
         throw new Error(name)
@@ -49,7 +50,7 @@ function harness({ enabled = true, actor = user, dbError = null, uploadError = n
 }
 function request({ origin = 'https://green.test', change = () => {} } = {}) {
   const form = new FormData()
-  form.set('id', id); form.set('pdf', new File([pdf], 'private-name.pdf', { type: 'application/pdf' })); form.set('consent', 'yes')
+  form.set('id', id); form.set('pdf', new File([pdf], 'private-name.pdf', { type: 'application/pdf' })); form.set('consent', 'yes'); form.set('private_ack', 'yes')
   change(form)
   return new Request('https://green.test/api/coa', { method: 'POST', headers: { origin }, body: form })
 }
@@ -86,7 +87,7 @@ test('server stores original bytes and a private receipt without creating a repo
   assert.equal(record.owner_id, user.id)
   assert.equal(record.source_sha256, createHash('sha256').update(pdf).digest('hex'))
   assert.equal(record.batch_identifier_reported, '0000123456789012345678901234')
-  assert.ok(h.calls.filter(c => c[0] === 'table').every(c => c[1] === 'coa_reports'))
+  assert.ok(h.calls.filter(c => c[0] === 'table').every(c => ['coa_reports', 'policy_acceptances'].includes(c[1])))
   const upload = h.calls.find(c => c[0] === 'upload')
   assert.equal(new TextDecoder().decode(upload[2]), pdf)
   assert.equal(upload[3].upsert, false)
@@ -118,4 +119,13 @@ test('download authenticates and scopes receipt before touching privileged stora
   assert.equal(await response.text(), pdf)
   const altered = harness({ row: { storage_path: 'original.pdf', source_sha256: 'b'.repeat(64) } })
   assert.equal((await altered.get(new Request('https://green.test'), { params: Promise.resolve({ id }) })).status, 503)
+})
+
+test('COA intake requires current policy acceptance and the private-processing acknowledgement', async () => {
+  const h = harness({ accepted: false })
+  assert.equal((await h.post(request())).status, 403)
+  assert.ok(!h.calls.some(c => c[0] === 'upload'))
+  const noAck = harness()
+  assert.equal((await noAck.post(request({ change: f => f.delete('private_ack') }))).status, 400)
+  assert.equal(noAck.calls.length, 0)
 })

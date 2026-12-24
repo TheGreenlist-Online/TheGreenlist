@@ -42,9 +42,13 @@ export default function ContactPage() {
               note: 'Logged; original wording kept in the record history.',
             },
             {
-              label: 'Legal notices',
-              value: 'legal@thegreenlist.online',
-              note: 'Takedown requests and compliance questions. 5 to 10 business days.',
+              label: 'Legal and safety',
+              value: (
+                <Link href="/legal/submit" className="gl-link">
+                  Legal and safety request forms
+                </Link>
+              ),
+              note: 'Copyright takedowns and counter-notices, privacy rights, abuse, appeals, security, and accessibility. Each request gets a case reference.',
             },
             {
               label: 'Scope',

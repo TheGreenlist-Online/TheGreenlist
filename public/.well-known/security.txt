@@ -1,0 +1,6 @@
+Contact: mailto:security@greenlist.online
+Contact: https://greenlist.online/legal/submit?type=security_report
+Expires: 2027-12-24T00:00:00.000Z
+Policy: https://greenlist.online/legal/security
+Preferred-Languages: en
+Canonical: https://greenlist.online/.well-known/security.txt

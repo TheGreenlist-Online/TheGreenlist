@@ -49,7 +49,7 @@ export function ContactIntakeForm() {
  throw new Error(payload?.error || 'The message could not be sent. Try again.')
  }
 
- setSuccess('Received. Your message has been logged and routed to the relevant desk.')
+ setSuccess(payload?.caseRef ? `Received. Your case reference is ${payload.caseRef}.` : 'Received.')
  setName('')
  setEmail('')
  setPhone('')

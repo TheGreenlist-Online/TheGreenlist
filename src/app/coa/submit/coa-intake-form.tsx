@@ -63,6 +63,14 @@ export function CoaIntakeForm() {
           <input className="mt-1" id="coa-consent" name="consent" type="checkbox" value="yes" required />
           <span>I have permission to submit this PDF and understand it will be retained privately with my account for future human review.</span>
         </label>
+        <label className="flex items-start gap-3 text-sm" htmlFor="coa-private-ack">
+          <input className="mt-1" id="coa-private-ack" name="private_ack" type="checkbox" value="yes" required />
+          <span>I understand receipt is not publication: the PDF is processed privately, is not sent to AI services, and is reviewed by a person before anything about it can be published.</span>
+        </label>
+        <label className="flex items-start gap-3 text-sm" htmlFor="coa-publication-consent">
+          <input className="mt-1" id="coa-publication-consent" name="publication_consent" type="checkbox" value="yes" />
+          <span>Optional: if review approves it, I authorise The Green List to publish this document with source attribution. Without this, it stays private. <a className="gl-link" href="/legal/terms">Terms</a> · <a className="gl-link" href="/legal/dmca">Copyright policy</a></span>
+        </label>
         <FormActions><Button type="submit" disabled={busy}>{busy ? 'Uploading PDF…' : 'Submit PDF privately'}</Button></FormActions>
       </fieldset>
       <p role="status" className="gl-help">{busy ? 'Uploading. Keep this page open until your receipt appears.' : ''}</p>
