@@ -40,8 +40,8 @@ npm run dev
 ## Production URLs
 
 - Development: `http://localhost:3000`
-- Primary production: `https://thegreenlist.online`
-- Secondary production: `https://greenlist.online`
+- Primary production: `https://greenlist.online`
+- Secondary production: `https://thegreenlist.online`
 - Vercel Dashboard: `https://vercel.com/dashboard`
 - Porkbun: `https://porkbun.com`
 - Supabase: `https://app.supabase.com`
@@ -65,12 +65,10 @@ Use `NEXT_PUBLIC_SUPABASE_ANON_KEY` only as a legacy fallback. No production key
 Allow these URLs where applicable:
 
 ```text
-https://thegreenlist.online
 https://greenlist.online
-https://thegreenlist.online/auth/callback
+https://thegreenlist.online
 https://greenlist.online/auth/callback
-http://localhost:3000
-http://localhost:3000/auth/callback
+https://thegreenlist.online/auth/callback
 ```
 
 ## Public Routes

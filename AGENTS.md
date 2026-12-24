@@ -18,7 +18,7 @@ This file defines the architecture, security, development, and compliance standa
 - Use `camelCase` for variables, function names, hooks, and object keys.
 - Use `SCREAMING_SNAKE_CASE` for environment variables and feature flags.
 - Prefix API route handlers with explicit domain concepts, e.g. `forum`, `reports`, `businesses`, `ads`, `admin`, `news`, `moderation`.
-- Use descriptive names for Prisma models and Prisma fields; prefer `ReportStatus`, `TransparencyScore`, `WhistleblowerReport`, `BusinessProfile`, `NewsArticle`, `AdCampaign`, `AuditLog`.
+- Name PostgreSQL tables and columns consistently with the existing Supabase schema.
 
 ## Security Rules
 - Enforce server-side authorization and role checks for all protected APIs.

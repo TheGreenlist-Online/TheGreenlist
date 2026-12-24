@@ -2,14 +2,14 @@
 
 This guide walks through deploying the platform to production.
 
-Primary domain: `https://thegreenlist.online`
-Secondary domain: `https://greenlist.online`
+Primary domain: `https://greenlist.online`
+Secondary domain: `https://thegreenlist.online`
 Registrar: Porkbun
 Hosting: Vercel
 
 ## Prerequisites
 
-- [ ] Porkbun access for `thegreenlist.online` and `greenlist.online`
+- [ ] Porkbun access for `greenlist.online` and `thegreenlist.online`
 - [ ] Vercel account connected to the GitHub repository
 - [ ] Supabase/PostgreSQL database
 - [ ] Auth provider credentials configured where used
@@ -17,35 +17,22 @@ Hosting: Vercel
 
 ## Step 1: Configure Environment Variables
 
-Copy `.env.example` to `.env.local` and fill in all values:
-
-```bash
-cp .env.example .env.local
-```
-
-Minimum production values:
+Set production-scoped values in the deployment provider only. Verify the project identity and origin before release. Keep privileged credentials server-only and provision them only for reviewed features.
 
 ```env
-NEXT_PUBLIC_SITE_URL=https://thegreenlist.online
-NEXT_PUBLIC_DOMAIN=thegreenlist.online
-NEXT_PUBLIC_SECONDARY_DOMAIN=greenlist.online
-NEXTAUTH_URL=https://thegreenlist.online
-NEXTAUTH_SECRET=replace-with-production-secret
-PORKBUN_DOMAIN=thegreenlist.online
-DATABASE_URL="postgresql://user:password@db.supabase.co:5432/postgres"
-SUPABASE_URL=your-supabase-project-url
-SUPABASE_ANON_KEY=your-supabase-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+NEXT_PUBLIC_SITE_URL=https://greenlist.online
+NEXT_PUBLIC_APP_URL=https://greenlist.online
+NEXT_PUBLIC_SUPABASE_URL=https://<production-project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<production-publishable-key>
+COA_INTAKE_ENABLED=false
 ```
-
-Never commit `.env.local` or real secrets.
 
 ## Step 2: Configure Domains
 
 In Vercel:
 
-1. Add `thegreenlist.online` as the primary production domain
-2. Add `greenlist.online` as the secondary/backup domain
+1. Add `greenlist.online` as the primary production domain
+2. Add `thegreenlist.online` as the secondary/backup domain
 3. Add `www` variants only if needed
 4. Confirm SSL is active for all public domains
 
@@ -56,19 +43,17 @@ In Porkbun, configure DNS according to `docs/dns-setup.md` or Vercel's current d
 Allow these URLs in auth provider and Supabase redirect settings where applicable:
 
 ```text
-https://thegreenlist.online
 https://greenlist.online
-https://thegreenlist.online/auth/callback
+https://thegreenlist.online
 https://greenlist.online/auth/callback
-http://localhost:3000
-http://localhost:3000/auth/callback
+https://thegreenlist.online/auth/callback
 ```
 
 Only include callback paths that the app actually uses.
 
 ## Step 4: Setup Database
 
-Use Supabase/PostgreSQL for production; follow the reviewed SQL workflow in [Supabase Setup](docs/supabase-setup.md#5-database-setup).
+Follow the [production release plan](docs/release-next-steps-2026-10-19.md#ordered-execution-plan). Reconcile the live migration ledger, confirm recovery readiness and obtain separate owner authorization before applying any missing SQL. Run rollback smoke checks before deployment. Keep the staging lock in place.
 
 ## Step 5: Deploy to Vercel
 
@@ -82,9 +67,9 @@ Use Supabase/PostgreSQL for production; follow the reviewed SQL workflow in [Sup
 ## Step 6: Verify Production
 
 ```bash
-curl -I https://thegreenlist.online
 curl -I https://greenlist.online
-curl -I https://thegreenlist.online/api/health
+curl -I https://thegreenlist.online
+curl -I https://greenlist.online/api/health
 ```
 
 Also verify:
@@ -106,13 +91,12 @@ Also verify:
 
 ### Authentication Not Working
 
-1. Verify `NEXTAUTH_URL` uses `https://thegreenlist.online`
 2. Verify provider redirect URLs include the new domains
 3. Confirm secrets and OAuth credentials are set in Vercel
 
 ### Database Connection Errors
 
-1. Verify `DATABASE_URL`
+1. Verify the Supabase project URL and matching publishable key
 2. Confirm Supabase project status
 3. Check Vercel runtime logs
 

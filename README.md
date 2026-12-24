@@ -2,8 +2,8 @@
 
 A cannabis transparency, accountability, education, reporting, news, forum, and community trust platform.
 
-Primary production domain: https://thegreenlist.online
-Secondary domain: https://greenlist.online
+Primary production domain: https://greenlist.online
+Secondary domain: https://thegreenlist.online
 
 ## Overview
 
@@ -87,7 +87,7 @@ IMPORTANT: This platform is designed for transparency, education, reporting, new
 1. **Connect your repository to Vercel**
 2. **Configure environment variables** in Vercel dashboard
 3. **Set up PostgreSQL database** (recommended: Supabase)
-4. **Add production domains**: `thegreenlist.online` and `greenlist.online`
+4. **Add production domains**: `greenlist.online` and `thegreenlist.online`
 5. **Deploy**
 
 ### Docker Deployment
@@ -109,17 +109,18 @@ See `.env.example` for all required environment variables.
 1. **Purchase/manage domains** through Porkbun
 2. **Configure DNS** records as per `docs/dns-setup.md`
 3. **Set up SSL** via Vercel
-4. **Use the primary domain** `thegreenlist.online`; keep `greenlist.online` as the secondary/backup domain
+4. **Use the primary domain** `greenlist.online`; keep `thegreenlist.online` as the secondary/backup domain
 
 ### Auth and Supabase Redirects
 
 When configuring auth providers or Supabase redirect allowlists, include:
 
-- `https://thegreenlist.online`
 - `https://greenlist.online`
-- `https://thegreenlist.online/auth/callback` if callback routes are used
+- `https://thegreenlist.online`
 - `https://greenlist.online/auth/callback` if callback routes are used
-- `http://localhost:3000` and local callback URLs already used in development
+- `https://thegreenlist.online/auth/callback` if callback routes are used
+
+Keep localhost callbacks exclusively in isolated development projects.
 
 ## Development Phases
 
