@@ -91,6 +91,7 @@ Also verify:
 
 ### Authentication Not Working
 
+1. Confirm the production Supabase project identity and site origin.
 2. Verify provider redirect URLs include the new domains
 3. Confirm secrets and OAuth credentials are set in Vercel
 
