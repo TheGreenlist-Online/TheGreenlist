@@ -2,8 +2,8 @@
 
 A cannabis transparency, accountability, education, reporting, news, forum, and community trust platform.
 
-Primary production domain: https://thegreenlist.online
-Secondary domain: https://greenlist.online
+Primary production domain: https://greenlist.online
+Secondary domain: https://thegreenlist.online
 
 ## Overview
 
@@ -35,9 +35,9 @@ IMPORTANT: This platform is designed for transparency, education, reporting, new
 ## Tech Stack
 
 - **Frontend**: Next.js App Router, React, TypeScript, TailwindCSS, Framer Motion
-- **Backend**: Next.js API Routes, Prisma ORM, PostgreSQL
+- **Backend**: Next.js API Routes, PostgreSQL
 - **Auth**: Supabase Auth with server-verified sessions and PostgreSQL RLS
-- **Database**: Supabase/PostgreSQL with Prisma
+- **Database**: Supabase/PostgreSQL
 - **Storage**: Supabase
 - **AI**: Vercel AI Gateway (OpenAI-compatible client, streamed responses) for assistance and summarization
 - **Deployment**: Vercel, Docker, GitHub Actions
@@ -67,42 +67,18 @@ IMPORTANT: This platform is designed for transparency, education, reporting, new
 3. **Set up environment variables**
    ```bash
    cp .env.example .env.local
-   # Edit .env.local with your configuration
+   # Replace production URLs/placeholders with isolated non-production settings.
    ```
 
-4. **Set up the database**
-   ```bash
-   # Generate Prisma client
-   npx prisma generate
+4. **Verify the non-production project and set up the database** (do not replay historical migrations blindly) using the reviewed SQL workflow in [Supabase Setup](docs/supabase-setup.md#5-database-setup).
 
-   # Push schema to database
-   npx prisma db push
-
-   # (Optional) Seed the database
-   npx prisma db seed
-   ```
-
-5. **Run the development server**
+5. **Run the development server only after environment and baseline checks pass**
    ```bash
    npm run dev
    ```
 
 6. **Open your browser**
    Navigate to [http://localhost:3000](http://localhost:3000)
-
-### Database Schema
-
-The platform uses Prisma ORM with PostgreSQL. Key models include:
-
-- `User`: User accounts and profiles
-- `Post`: Forum posts and discussions
-- `Forum`: Discussion categories
-- `Business`: Business profiles and listings
-- `Review`: User reviews and ratings
-- `TransparencyReport`: Public accountability reports
-- `Ad` & `Affiliate`: Advertising and affiliate content
-- `News`: Aggregated news articles
-- `Subscription`: User subscription tiers
 
 ## Deployment
 
@@ -111,7 +87,7 @@ The platform uses Prisma ORM with PostgreSQL. Key models include:
 1. **Connect your repository to Vercel**
 2. **Configure environment variables** in Vercel dashboard
 3. **Set up PostgreSQL database** (recommended: Supabase)
-4. **Add production domains**: `thegreenlist.online` and `greenlist.online`
+4. **Add production domains**: `greenlist.online` and `thegreenlist.online`
 5. **Deploy**
 
 ### Docker Deployment
@@ -133,17 +109,18 @@ See `.env.example` for all required environment variables.
 1. **Purchase/manage domains** through Porkbun
 2. **Configure DNS** records as per `docs/dns-setup.md`
 3. **Set up SSL** via Vercel
-4. **Use the primary domain** `thegreenlist.online`; keep `greenlist.online` as the secondary/backup domain
+4. **Use the primary domain** `greenlist.online`; keep `thegreenlist.online` as the secondary/backup domain
 
 ### Auth and Supabase Redirects
 
 When configuring auth providers or Supabase redirect allowlists, include:
 
-- `https://thegreenlist.online`
 - `https://greenlist.online`
-- `https://thegreenlist.online/auth/callback` if callback routes are used
+- `https://thegreenlist.online`
 - `https://greenlist.online/auth/callback` if callback routes are used
-- `http://localhost:3000` and local callback URLs already used in development
+- `https://thegreenlist.online/auth/callback` if callback routes are used
+
+Keep localhost callbacks exclusively in isolated development projects.
 
 ## Development Phases
 

@@ -2,118 +2,64 @@
 
 ## Overview
 
-The Green List uses Supabase for:
-- PostgreSQL database hosting
-- Realtime features where needed
-- File storage for uploads and evidence
-- Auth support where configured alongside or instead of NextAuth
+The Green List uses Supabase PostgreSQL, Auth and private Storage. A project with a URL and key alone is not an application-ready database. Avoid connecting an incomplete baseline to the frontend.
 
-## Setup Steps
+## 1. Select an isolated non-production project
 
-### 1. Create Supabase Project
+Use disposable local Supabase or the designated staging project (`otmaxtjstvbfckpgbwdi`) only under an approved staging test plan. Production (`idtnlninotxwqpznbwur`) is not a development target. Do not copy production user data, private files, or credentials.
 
-1. Go to Supabase
-2. Sign up or log in
-3. Create a new project
-4. Choose your organization and project name
-5. Select a database password
-6. Choose a region close to your users
+If the hosted projects are unavailable, run credential-free repository checks and disposable PostgreSQL 17 baseline tests where available; record hosted checks as blocked, not passed.
 
-### 2. Get API Keys
+## 2. Obtain browser-safe configuration
 
-After project creation:
+From the same non-production project's API settings, obtain its project URL and publishable key (legacy anon key only if necessary). A secret or service-role key bypasses ordinary RLS and is not a substitute for testing a user's session. Do not copy privileged production credentials. Keep privileged values server-only and scoped to an approved task.
 
-1. Go to Settings > API
-2. Copy the following values:
-   - Project URL
-   - Project API key for browser-safe client usage
-   - Service role key, which must stay server-side only
+## 3. Environment Variables
 
-### 3. Environment Variables
-
-Add to `.env.local` and Vercel as needed:
+Copy `.env.example` to `.env.local` and replace its production URLs and placeholders before running anything. Never commit the resulting file.
 
 ```env
-SUPABASE_URL=your-project-url
-SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-DATABASE_URL="postgresql://postgres:[PASSWORD]@db.[PROJECT_ID].supabase.co:5432/postgres"
-NEXT_PUBLIC_SITE_URL=https://thegreenlist.online
-NEXTAUTH_URL=https://thegreenlist.online
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_SUPABASE_URL=https://<non-production-project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<non-production-publishable-key>
+COA_INTAKE_ENABLED=false
 ```
 
-### 4. Redirect URL Allowlist
+Use a URL appropriate to your local Supabase instance when developing locally. Verify the URL, key, and any optional server-side configuration all belong to the same intended non-production environment. Do not set a direct database URL or privileged key for ordinary client/session tests. The deployment-target pinning changes are tracked separately in [PR #64](https://github.com/TheGreenlist-Online/TheGreenlist/pull/64); do not weaken an identity check to make configuration work.
 
-If Supabase Auth or provider callbacks are used, allow:
+## 4. Redirect URL Allowlist
 
-```text
-https://thegreenlist.online
-https://greenlist.online
-https://thegreenlist.online/auth/callback
-https://greenlist.online/auth/callback
-http://localhost:3000
-http://localhost:3000/auth/callback
-```
+Configure only the actual non-production site origin and Auth callback used by that environment, for example `http://localhost:3000` and `http://localhost:3000/auth/callback` for local development. For a protected Preview, use its specific origin and used callback path. Never use production as the return destination for staging authentication.
 
-Only include callback paths that the app actually uses.
+## 5. Database Setup
 
-### 5. Database Setup
+**Do not replay the entire `supabase/migrations` directory into an empty or already-populated project.** The oldest checked-in migrations assume existing application tables. Historical production migration records and filenames are not a complete fresh-install chain.
 
-#### Option A: Use Prisma with Supabase
+### Fresh disposable environment
 
-1. Get your database connection string from Supabase Dashboard > Settings > Database
-2. Update `DATABASE_URL` in your environment variables
-3. Run Prisma validation and migrations:
-   ```bash
-   npx prisma validate
-   npx prisma migrate deploy
-   ```
+- Review [PR #60 — staging baseline gate and replay bundle](https://github.com/TheGreenlist-Online/TheGreenlist/pull/60) and its exact-head replay instructions and manifest. It contains the captured baseline needed for a schema-only reconstruction and is still pending review.
+- Use the reviewed manifest order, verified checksums and included-in-baseline decisions, not a wildcard over historical migration files. Run the disposable PostgreSQL 17 replay and rollback controls first. Do not run pending candidate SQL against a hosted database solely because the disposable replay passes.
+- The historical bootstrap plus completion and later parity work have separate status: [PR #66 — database parity and onboarding](https://github.com/TheGreenlist-Online/TheGreenlist/pull/66) records the reported hosted completion and migration ledger. Reconcile that ledger with the reviewed baseline; apply only separately approved later changes that are not captured in the baseline.
+- Stop if the baseline, manifest, target identity, or approved migration order cannot be established. Neither pending PR is authorization to apply migrations.
 
-#### Option B: Use Supabase SQL Editor
+### Existing non-production database
 
-1. Go to Supabase Dashboard > SQL Editor
-2. Apply reviewed SQL migrations if the repo provides them
-3. Keep schema changes tracked in the repository
+- Inventory actual schema, migration records, RLS, table/routine grants, triggers, views, and Storage before proposing any SQL.
+- Compare with the reviewed baseline and ledger. Do not blindly reapply historical migrations, rename migration history, or copy production data. Apply only reviewed, proven-missing changes under explicit staging authorization, with rollback checks.
+- Record exact migration versions and test results. Require role-based positive and negative tests and real signed-JWT/PostgREST/Storage checks before declaring hosted acceptance complete. The [production release plan](release-next-steps-2026-10-19.md) defines the separate release gates.
 
-### 6. Storage Setup
+## 6. Storage and Auth Setup
 
-For uploads such as evidence and images:
+Confirm the expected private buckets (`evidence`, `business-documents`, `education-materials`, `coa-sources`) and reviewed object policies are present in the intended environment. Do not create public buckets or broad policies to clear errors. Confirm signup/profile triggers, ownership, role checks, and callback configuration. A service-role request is not evidence of ordinary-user authorization.
 
-1. Go to Supabase Dashboard > Storage
-2. Create the required buckets
-3. Enable Row Level Security policies
-4. Configure CORS settings only for approved origins
+## 7. Start development
+
+Only after confirming non-production identity, valid browser-safe configuration, reviewed schema and access prerequisites, run `npm run dev`. Keep COA intake off and do not treat a successful build or loading homepage as hosted acceptance.
 
 ## Security Considerations
 
-- See [Role-based access control](./rbac.md) for the canonical permission map
-  and the dashboard-only Auth launch checklist.
-- Never expose `SUPABASE_SERVICE_ROLE_KEY` in client-side code
-- Use Row Level Security for data access control
-- Implement authorization checks in server routes
-- Keep sensitive reports and evidence private unless explicitly approved for public display
-- Regularly rotate API keys
-
-## Monitoring
-
-Monitor Supabase usage through:
-- Dashboard > Reports > API Usage
-- Dashboard > Database > Query Performance
-- Alerts for usage limits and database errors
-
-## Troubleshooting
-
-### Connection Issues
-- Verify `DATABASE_URL` format
-- Ensure SSL is enabled where required
-- Check Supabase project status and connection pool settings
-
-### Migration Issues
-- Check Prisma version compatibility
-- Run `npx prisma validate`
-- Test migrations on a staging environment first
-
-### Performance Issues
-- Enable connection pooling
-- Use appropriate indexes
-- Monitor slow queries
+- See [Role-based access control](./rbac.md) for the canonical permission map.
+- Keep evidence and private reports private; use reviewed RLS and server-side authorization.
+- Never expose secret/service-role keys to the browser.
+- If setup, migration, Auth, or Storage checks fail, stop and record the actual blocker. Never redirect to production or remove security controls as a workaround.
