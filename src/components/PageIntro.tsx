@@ -24,9 +24,8 @@ type PageIntroProps = {
 /**
  * The single page header used across the site — public and authenticated alike.
  *
- * It is deliberately not a card. A records page opens like a document: a
- * section label, a title, a plain statement of scope, then a rule. Pages pass
- * content and the shell decides how it looks.
+ * The shared identity frame preserves the document hierarchy, with section
+ * character supplied by the visual route wrapper.
  */
 export function PageIntro({
   title,
@@ -41,7 +40,7 @@ export function PageIntro({
   return (
     <header
       className={cn(
-        'district-page-intro border-b border-[var(--gl-border)] pb-8',
+        'district-page-intro brand-hero',
         align === 'center' && 'text-center',
         className,
       )}
