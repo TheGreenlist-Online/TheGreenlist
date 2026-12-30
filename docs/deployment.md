@@ -2,14 +2,14 @@
 
 This guide covers deploying The Green List to production.
 
-Primary domain: `https://thegreenlist.online`
-Secondary domain: `https://greenlist.online`
+Primary domain: `https://greenlist.online`
+Secondary domain: `https://thegreenlist.online`
 
 ## Vercel Deployment
 
 ### Prerequisites
 - Vercel account
-- Porkbun access for `thegreenlist.online` and `greenlist.online`
+- Porkbun access for `greenlist.online` and `thegreenlist.online`
 - Supabase/PostgreSQL project set up
 - Production environment variables ready
 
@@ -20,18 +20,17 @@ Secondary domain: `https://greenlist.online`
    - Configure the project as a Next.js app
 
 2. **Environment Variables**
-   - Add all variables from `.env.example`
+   - Use the [production configuration](../DEPLOYMENT.md#step-1-configure-environment-variables) only in Production
    - Use Vercel environment variables for sensitive data
-   - Set `NEXT_PUBLIC_SITE_URL=https://thegreenlist.online`
-   - Set `NEXTAUTH_URL=https://thegreenlist.online` if NextAuth is used
+   - Set `NEXT_PUBLIC_SITE_URL=https://greenlist.online`
 
 3. **Database**
    - Use Supabase/PostgreSQL
-   - Run Prisma migrations or schema push according to the release plan
+   - Obtain separate owner authorization. Apply only reviewed Supabase SQL migrations confirmed to be missing, then rerun the rollback smoke checks before deploying to Vercel. See the [production release plan](release-next-steps-2026-10-19.md#ordered-execution-plan).
 
 4. **Domain Configuration**
-   - Add `thegreenlist.online` as the primary production domain in Vercel
-   - Add `greenlist.online` as the secondary/backup domain
+   - Add `greenlist.online` as the primary production domain in Vercel
+   - Add `thegreenlist.online` as the secondary/backup domain
    - Configure Porkbun DNS records as described in `docs/dns-setup.md`
 
 5. **SSL & Security**
@@ -64,13 +63,7 @@ docker run -p 3000:3000 --env-file .env.local thegreenlist
 ## Environment Variables Checklist
 
 ### Required
-- [ ] `DATABASE_URL`
-- [ ] `NEXTAUTH_URL`
-- [ ] `NEXTAUTH_SECRET`
-- [ ] `NEXT_PUBLIC_SITE_URL`
-- [ ] `SUPABASE_URL`
-- [ ] `SUPABASE_ANON_KEY`
-- [ ] `SUPABASE_SERVICE_ROLE_KEY`
+Follow [production configuration](../DEPLOYMENT.md#step-1-configure-environment-variables).
 
 ### Optional
 - [ ] `AI_GATEWAY_API_KEY` (Vercel AI Gateway; `OPENAI_API_KEY` is only a direct-provider fallback)
@@ -82,41 +75,31 @@ docker run -p 3000:3000 --env-file .env.local thegreenlist
 Allow these URLs in auth provider and Supabase redirect settings where applicable:
 
 ```text
-https://thegreenlist.online
 https://greenlist.online
-https://thegreenlist.online/auth/callback
+https://thegreenlist.online
 https://greenlist.online/auth/callback
-http://localhost:3000
-http://localhost:3000/auth/callback
+https://thegreenlist.online/auth/callback
 ```
 
 Only include callback paths that are actually used by the app.
 
 ## Post-Deployment Tasks
 
-1. **Database Migration**
-   ```bash
-   npx prisma migrate deploy
-   ```
+1. **Verify Database Migration**: confirm the reviewed migrations from the Database step were applied before deployment. Do not reapply them here.
 
-2. **Seed Data** (optional)
-   ```bash
-   npx prisma db seed
-   ```
-
-3. **Test Functionality**
+2. **Test Functionality**
    - User registration/login
    - Forum navigation
    - Report pages
    - News pages
    - Public legal/support pages
 
-4. **Monitoring Setup**
+3. **Monitoring Setup**
    - Configure Vercel Analytics
    - Set up error tracking such as Sentry
    - Monitor database performance
 
-5. **Backup Configuration**
+4. **Backup Configuration**
    - Set up automated database backups
    - Configure backup retention
 

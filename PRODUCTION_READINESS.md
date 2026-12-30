@@ -10,16 +10,16 @@ Before deploying The Green List to production, verify all items below are comple
 - [ ] Porkbun API credentials have appropriate permissions
 - [ ] Database connection string uses SSL/TLS where required
 - [ ] No hardcoded secrets in source code
-- [ ] CORS and origin allowlists use `thegreenlist.online` and approved secondary/local origins only
+- [ ] CORS and origin allowlists use `greenlist.online` and approved secondary/local origins only
 - [ ] Rate limiting enabled on public API endpoints
 - [ ] Content Security Policy headers configured
 
 ## Domain & DNS
 
-- [ ] `thegreenlist.online` registered at Porkbun
 - [ ] `greenlist.online` registered at Porkbun
-- [ ] `thegreenlist.online` added as primary domain in Vercel
-- [ ] `greenlist.online` added as secondary/backup domain in Vercel
+- [ ] `thegreenlist.online` registered at Porkbun
+- [ ] `greenlist.online` added as primary domain in Vercel
+- [ ] `thegreenlist.online` added as secondary/backup domain in Vercel
 - [ ] DNS records configured and propagating
 - [ ] SSL/TLS certificates auto-provisioned by Vercel
 - [ ] Email DNS records configured if email is enabled
@@ -27,17 +27,13 @@ Before deploying The Green List to production, verify all items below are comple
 ## Database
 
 - [ ] Supabase/PostgreSQL database created
-- [ ] `DATABASE_URL` configured in Vercel
+- [ ] Production project URL and matching publishable key verified
 - [ ] Database connection tested from production environment
-- [ ] Prisma schema validated with `npx prisma validate`
-- [ ] Prisma client generated with `npx prisma generate`
-- [ ] Migrations applied with `npx prisma migrate deploy`
+- [ ] Reviewed Supabase SQL migrations applied according to the release plan
 - [ ] Backups enabled and tested
 
 ## Authentication
 
-- [ ] `NEXTAUTH_URL=https://thegreenlist.online` if NextAuth is used
-- [ ] `NEXTAUTH_SECRET` configured in production
 - [ ] Provider redirect URLs include the new domains
 - [ ] Supabase redirect allowlist includes the new domains if Supabase Auth is used
 - [ ] Sign-in/sign-up flows tested end-to-end
@@ -51,8 +47,8 @@ Before deploying The Green List to production, verify all items below are comple
 - [ ] Install command set to `npm install` or matching lockfile policy
 - [ ] Environment variables configured in Vercel
 - [ ] First production build successful
-- [ ] Site loads at `https://thegreenlist.online`
-- [ ] Secondary domain resolves at `https://greenlist.online`
+- [ ] Site loads at `https://greenlist.online`
+- [ ] Secondary domain resolves at `https://thegreenlist.online`
 
 ## UI/UX & Content
 
@@ -97,7 +93,6 @@ Before deploying The Green List to production, verify all items below are comple
 - [ ] Lint passes: `npm run lint`
 - [ ] Type checking passes: `npx tsc --noEmit`
 - [ ] Build succeeds: `npm run build`
-- [ ] Prisma validation passes: `npx prisma validate`
 
 ## Final Verification
 

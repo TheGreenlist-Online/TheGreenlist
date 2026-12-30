@@ -3,8 +3,8 @@
 **Status date:** July 24, 2026  
 **Repository:** `TheGreenlist-Online/TheGreenlist`  
 **Production branch:** `main`  
-**Primary domain:** `https://thegreenlist.online`  
-**Secondary domain:** `https://greenlist.online`
+**Primary domain:** `https://greenlist.online`
+**Secondary domain:** `https://thegreenlist.online`
 
 ## Purpose
 
@@ -20,7 +20,7 @@ The Green List remains a cannabis transparency, accountability, reporting, educa
 - [x] Production work deploys from `main`.
 - [x] Vercel project `the-greenlist` is connected to the correct GitHub organization and repository.
 - [x] Latest inspected production deployment is `READY` and matches commit `ea45d335907a9832a42b7d44e452534d413ab33d`.
-- [x] `thegreenlist.online` and `greenlist.online` are assigned to the Vercel project.
+- [x] `greenlist.online` and `thegreenlist.online` are assigned to the Vercel project.
 - [x] NextAuth has been removed from the active authentication flow.
 - [x] Supabase Auth and PostgreSQL are the primary identity and data systems.
 - [x] Supabase project `TheGreenlist` is `ACTIVE_HEALTHY`.
@@ -51,7 +51,7 @@ Forums, forum threads, forum posts, business profiles, moderation queues, suppor
 - [ ] GitHub Actions is not fully aligned with Vercel's native deployment flow.
 - [ ] Recent CI test/build stages reportedly succeeded while the Actions deployment stage failed.
 - [ ] Supabase leaked-password protection is disabled.
-- [ ] `greenlist.online` needs renewed DNS and Vercel configuration verification after a domain warning.
+- [ ] `thegreenlist.online` needs renewed DNS and Vercel configuration verification after a domain warning.
 - [ ] RLS policy behavior still requires role-by-role testing; enabling RLS alone is not proof that policies are correct.
 - [ ] Evidence uploads require full storage, database, visibility, download, replacement, and review testing.
 - [ ] Draft PRs #7 and #9 appear obsolete or conflicting and require review before closure.
@@ -90,8 +90,8 @@ Forums, forum threads, forum posts, business profiles, moderation queues, suppor
 
 ## 3. Verify domains and canonical routing
 
-- [ ] Recheck `greenlist.online` against Vercel's required DNS records.
-- [ ] Confirm `thegreenlist.online` is the canonical production domain.
+- [ ] Recheck `thegreenlist.online` against Vercel's required DNS records.
+- [ ] Confirm `greenlist.online` is the canonical production domain.
 - [ ] Define consistent redirects for alternate domains and `www` variants.
 - [ ] Test apex, `www`, HTTPS, authentication callbacks, and deep links.
 - [ ] Verify both domains resolve to the same current production deployment.

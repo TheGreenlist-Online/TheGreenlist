@@ -3,8 +3,8 @@
 ## Domain Registrar: Porkbun
 
 ### Prerequisites
-- Primary domain: thegreenlist.online
-- Secondary domain: greenlist.online
+- Primary domain: greenlist.online
+- Secondary domain: thegreenlist.online
 - Porkbun account with domain ownership
 - Vercel account for deployment
 
@@ -13,8 +13,8 @@
 ### Porkbun DNS Configuration
 
 1. Log in to your Porkbun account
-2. Go to Domain Management for `thegreenlist.online`
-3. Repeat the same production setup for `greenlist.online` if it should resolve as a backup domain
+2. Go to Domain Management for `greenlist.online`
+3. Repeat the same production setup for `thegreenlist.online` if it should resolve as a backup domain
 4. Access DNS settings
 
 #### Required Records for Vercel Deployment
@@ -65,22 +65,21 @@ TTL: 3600
 
 ### Vercel Domain Setup
 
-1. Add `thegreenlist.online` as the primary production domain
-2. Add `greenlist.online` as a secondary/backup production domain
+1. Add `greenlist.online` as the primary production domain
+2. Add `thegreenlist.online` as a secondary/backup production domain
 3. Add `www` variants only if you want them to resolve publicly
 4. Set the canonical production URL in environment variables:
 
 ```
-NEXT_PUBLIC_SITE_URL=https://thegreenlist.online
-NEXTAUTH_URL=https://thegreenlist.online
+NEXT_PUBLIC_SITE_URL=https://greenlist.online
 ```
 
 ### Optional Cloudflare Setup
 
 If Cloudflare is used later for CDN/protection:
 
-1. Add `thegreenlist.online` as a site
-2. Add `greenlist.online` if it needs separate Cloudflare management
+1. Add `greenlist.online` as a site
+2. Add `thegreenlist.online` if it needs separate Cloudflare management
 3. Update Porkbun nameservers to Cloudflare's nameservers
 4. Configure Cloudflare settings:
 
@@ -99,7 +98,7 @@ If Cloudflare is used later for CDN/protection:
 - Browser Integrity Check: On
 
 #### Page Rules (if using Cloudflare)
-- URL: `https://thegreenlist.online/*`
+- URL: `https://greenlist.online/*`
 - Setting: Always Use HTTPS
 
 ### Email Configuration
@@ -115,12 +114,10 @@ Using ProtonMail for support@thegreenlist.online:
 When configuring auth providers or Supabase redirect allowlists, include:
 
 ```
-https://thegreenlist.online
 https://greenlist.online
-https://thegreenlist.online/auth/callback
+https://thegreenlist.online
 https://greenlist.online/auth/callback
-http://localhost:3000
-http://localhost:3000/auth/callback
+https://thegreenlist.online/auth/callback
 ```
 
 Only include callback paths that the app actually uses.
@@ -129,15 +126,15 @@ Only include callback paths that the app actually uses.
 
 1. **DNS Propagation Check**
    ```bash
-   nslookup thegreenlist.online
    nslookup greenlist.online
-   dig thegreenlist.online
+   nslookup thegreenlist.online
    dig greenlist.online
+   dig thegreenlist.online
    ```
 
 2. **SSL Certificate**
    - Vercel automatically provisions SSL
-   - Check with: `openssl s_client -connect thegreenlist.online:443`
+   - Check with: `openssl s_client -connect greenlist.online:443`
 
 3. **Email Verification**
    - Send test email to support@thegreenlist.online
