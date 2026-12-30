@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState, type FormEvent } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Field, FormActions, Input } from '@/components/record/Field'
 import { Notice } from '@/components/record/Notice'
@@ -69,7 +70,7 @@ export function CoaIntakeForm() {
         </label>
         <label className="flex items-start gap-3 text-sm" htmlFor="coa-publication-consent">
           <input className="mt-1" id="coa-publication-consent" name="publication_consent" type="checkbox" value="yes" />
-          <span>Optional: if review approves it, I authorise The Green List to publish this document with source attribution. Without this, it stays private. <a className="gl-link" href="/legal/terms">Terms</a> · <a className="gl-link" href="/legal/dmca">Copyright policy</a></span>
+          <span>Optional: if review approves it, I authorise The Green List to publish this document with source attribution. Without this, it stays private. <Link className="gl-link" href="/legal/terms">Terms</Link> · <Link className="gl-link" href="/legal/dmca">Copyright policy</Link></span>
         </label>
         <FormActions><Button type="submit" disabled={busy}>{busy ? 'Uploading PDF…' : 'Submit PDF privately'}</Button></FormActions>
       </fieldset>

@@ -3,7 +3,7 @@ import test from 'node:test'
 import { COA_MAX_BODY_BYTES, COA_MAX_BYTES, IntakeError, optionalClaim, persistCoa, readBoundedBody, validatePdf } from '../src/lib/coa/intake.ts'
 
 const pdf = new TextEncoder().encode('%PDF-1.7\nOriginal immutable certificate\n%%EOF\n')
-const record = { id: 'f1717267-1c1f-4c6a-b997-f5e84e545ff8', owner_id: 'owner', storage_path: 'owner/id/original.pdf', source_sha256: 'a'.repeat(64), file_size: pdf.length, product_name_reported: null, batch_identifier_reported: '0000123456789012345678901234' }
+const record = { id: 'f1717267-1c1f-4c6a-b997-f5e84e545ff8', owner_id: 'owner', storage_path: 'owner/id/original.pdf', source_sha256: 'a'.repeat(64), file_size: pdf.length, product_name_reported: null, batch_identifier_reported: '0000123456789012345678901234', publication_consent: false }
 function store() {
   const calls = []
   return { calls,
@@ -49,7 +49,7 @@ test('a lost successful response is replayable without another object or receipt
   assert.deepEqual(backend.calls, [])
 })
 test('foreign owner, changed source/claims, and incomplete reservations cannot replay', async () => {
-  for (const patch of [{ owner_id: 'other' }, { source_sha256: 'b'.repeat(64) }, { batch_identifier_reported: 'other' }, { intake_status: 'upload_pending' }, { intake_status: 'upload_failed' }]) {
+  for (const patch of [{ owner_id: 'other' }, { source_sha256: 'b'.repeat(64) }, { batch_identifier_reported: 'other' }, { publication_consent: true }, { intake_status: 'upload_pending' }, { intake_status: 'upload_failed' }]) {
     const backend = store()
     backend.reserve = async () => ({ ...record, intake_status: 'submitted', ...patch })
     await assert.rejects(persistCoa(backend, record, pdf), { status: 409 })

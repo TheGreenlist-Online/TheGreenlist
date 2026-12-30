@@ -52,7 +52,7 @@ export async function POST(request: Request) {
         if (!insertError) return 'created'
         if (insertError.code === 'PT429') throw new IntakeError(429, 'COA intake limit reached (5 attempts per day, 50 total). Contact support if you need more.')
         if (insertError.code !== '23505') throw new IntakeError(503, 'COA intake is not ready. Please try later.')
-        const { data } = await admin.from('coa_reports').select('id,owner_id,storage_path,source_sha256,file_size,product_name_reported,batch_identifier_reported,intake_status').eq('id', id).eq('owner_id', user.id).maybeSingle<CoaExisting>()
+        const { data } = await admin.from('coa_reports').select('id,owner_id,storage_path,source_sha256,file_size,product_name_reported,batch_identifier_reported,publication_consent,intake_status').eq('id', id).eq('owner_id', user.id).maybeSingle<CoaExisting>()
         if (!data) throw new IntakeError(409, 'This reference cannot be reused. Start a new submission.')
         return data
       },

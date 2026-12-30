@@ -142,7 +142,7 @@ export const DETAIL_SCHEMAS = {
 export const PRIVATE_FIELDS = new Set(['address', 'phone', 'details', 'description', 'reason', 'reply', 'barrier', 'impact', 'secureContact', 'whatIsWrong', 'removedMaterial', 'copyrightedWork', 'accountEmail'])
 
 export function parseIntake(type: unknown, body: unknown) {
-  if (typeof type !== 'string' || !(type in CASE_TYPES)) return { ok: false as const, error: 'Unknown request type.' }
+  if (typeof type !== 'string' || !Object.prototype.hasOwnProperty.call(CASE_TYPES, type) || !Object.prototype.hasOwnProperty.call(DETAIL_SCHEMAS, type)) return { ok: false as const, error: 'Unknown request type.' }
   const parsed = DETAIL_SCHEMAS[type as CaseType].safeParse(body)
   if (!parsed.success) return { ok: false as const, error: 'Some required fields are missing or invalid.', details: parsed.error.flatten() }
   const data = parsed.data as Record<string, unknown>
@@ -160,7 +160,7 @@ export function makeCaseRef(type: CaseType, now = new Date(), rand = () => Math.
 }
 
 export function notificationSummary(type: CaseType, caseRef: string, data: Record<string, unknown>) {
-  const safe: Record<string, unknown> = {}
-  for (const [k, v] of Object.entries(data)) if (!PRIVATE_FIELDS.has(k)) safe[k] = v
-  return { caseRef, caseType: type, desk: CASE_TYPES[type].desk, ...safe }
+  // Allowlist only: case metadata leaves the platform; submitter identity and narrative never do.
+  void data
+  return { caseRef, caseType: type, desk: CASE_TYPES[type].desk }
 }

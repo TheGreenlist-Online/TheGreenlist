@@ -16,7 +16,7 @@ const DESK_EMAIL: Record<string, string> = {
 
 export default async function LegalSubmitPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
   const { type } = await searchParams
-  const spec = type && type in FORM_SPECS ? FORM_SPECS[type as keyof typeof FORM_SPECS] : null
+  const spec = type && Object.prototype.hasOwnProperty.call(FORM_SPECS, type) ? FORM_SPECS[type as keyof typeof FORM_SPECS] : null
   if (!spec) {
     return (
       <PageShell width="reading">

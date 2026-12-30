@@ -20,8 +20,8 @@ create table public.legal_cases (
   -- Retention: DMCA records 3 years after close, everything else 24 months.
   retain_until timestamptz generated always as (
     case when closed_at is null then null
-         when case_type in ('dmca_notice','dmca_counter') then closed_at + interval '3 years'
-         else closed_at + interval '24 months' end) stored
+         when case_type in ('dmca_notice','dmca_counter') then ((closed_at at time zone 'UTC') + interval '3 years') at time zone 'UTC'
+         else ((closed_at at time zone 'UTC') + interval '24 months') at time zone 'UTC' end) stored
 );
 create index legal_cases_type_status on public.legal_cases(case_type, status, created_at desc);
 create index legal_cases_ip_recent on public.legal_cases(source_ip_hash, created_at desc);

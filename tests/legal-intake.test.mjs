@@ -32,5 +32,5 @@ test('case references match the database constraint', () => {
 
 test('notifications never carry private narrative or contact fields', () => {
   const s = intake.notificationSummary('privacy_request', 'GL-PRIV-20261224-AAAAAA', { name: 'A', email: 'a@b.co', details: 'secret', accountEmail: 'x@y.z', phone: '1' })
-  assert.equal(s.details, undefined); assert.equal(s.accountEmail, undefined); assert.equal(s.phone, undefined)
+  assert.deepEqual(Object.keys(s).sort(), ['caseRef', 'caseType', 'desk'])
 })
