@@ -1,12 +1,22 @@
 import { NextResponse } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
+import { getSupabasePublishableKey, getSupabaseUrl } from '@/lib/supabase/env'
 
 export async function GET() {
-  const requiredSupabaseEnv = ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY']
-  const missingSupabaseEnv = requiredSupabaseEnv.filter((key) => !process.env[key])
-  let database: 'ok' | 'unconfigured' | 'error' = missingSupabaseEnv.length > 0 ? 'unconfigured' : 'ok'
+  let supabaseConfigured = true
 
-  if (missingSupabaseEnv.length === 0) {
+  try {
+    // Use the canonical deployment-aware getters. Preview and Development
+    // intentionally derive the staging URL when no explicit URL is injected.
+    getSupabaseUrl()
+    getSupabasePublishableKey()
+  } catch {
+    supabaseConfigured = false
+  }
+
+  let database: 'ok' | 'unconfigured' | 'error' = supabaseConfigured ? 'ok' : 'unconfigured'
+
+  if (supabaseConfigured) {
     try {
       const supabase = await createSupabaseServerClient()
       const { error } = await supabase.from('profiles').select('id').limit(1)
@@ -17,11 +27,12 @@ export async function GET() {
   }
 
   return NextResponse.json({
-    ok: missingSupabaseEnv.length === 0 && database !== 'error',
+    ok: supabaseConfigured && database !== 'error',
     app: 'The Green List',
     auth: {
       provider: 'supabase',
-      missingEnv: missingSupabaseEnv,
+      configured: supabaseConfigured,
+      missingEnv: supabaseConfigured ? [] : ['resolved Supabase URL or publishable key'],
     },
     database,
     timestamp: new Date().toISOString(),

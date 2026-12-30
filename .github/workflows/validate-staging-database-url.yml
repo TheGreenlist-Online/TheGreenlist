@@ -1,0 +1,105 @@
+name: Validate staging database connector
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-staging-database-url:
+    name: Validate STAGING_DATABASE_URL (read-only)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secret presence and staging target without exposing credentials
+        id: validate
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs')
+          const raw = process.env.STAGING_DATABASE_URL || ''
+          if (!raw) {
+            console.error('STAGING_DATABASE_URL is missing or unavailable to this workflow.')
+            process.exit(1)
+          }
+
+          let url
+          try {
+            url = new URL(raw)
+          } catch {
+            const trimmed = raw.trim()
+            const schemePresent = trimmed.toLowerCase().startsWith('postgres://') || trimmed.toLowerCase().startsWith('postgresql://')
+            const hasOuterQuotes = ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'")))
+            const hasWhitespace = /\s/.test(raw)
+            console.error('STAGING_DATABASE_URL exists, but URL parsing failed.')
+            console.error(JSON.stringify({
+              postgresSchemePresent: schemePresent,
+              surroundingQuotesPresent: hasOuterQuotes,
+              whitespacePresent: hasWhitespace,
+              leadingOrTrailingWhitespace: raw !== trimmed,
+              likelyCause: hasOuterQuotes ? 'Remove surrounding quote characters from the GitHub secret.' : hasWhitespace ? 'Remove embedded whitespace/newlines.' : schemePresent ? 'A reserved character in the password may not be percent-encoded.' : 'Use the PostgreSQL URI from Supabase Connect.'
+            }))
+            process.exit(1)
+          }
+
+          if (!['postgres:', 'postgresql:'].includes(url.protocol)) {
+            console.error('STAGING_DATABASE_URL must use the postgres:// or postgresql:// scheme.')
+            process.exit(1)
+          }
+
+          const expectedRef = 'otmaxtjstvbfckpgbwdi'
+          const username = decodeURIComponent(url.username)
+          const host = url.hostname.toLowerCase()
+          const directHost = `db.${expectedRef}.supabase.co`
+          const directMatch = host === directHost
+          const routingParameters = ['host', 'hostaddr', 'user', 'dbname', 'port', 'service']
+          if (routingParameters.some((parameter) => url.searchParams.has(parameter))) {
+            console.error('Connection URL must not override its staging target through query parameters.')
+            process.exit(1)
+          }
+          const poolerMatch =
+            host.endsWith('.pooler.supabase.com') &&
+            (username === `postgres.${expectedRef}` || username === `postgres_${expectedRef}`)
+          if (!directMatch && !poolerMatch) {
+            console.error('Connection target does not match the approved staging project. Expected its direct database host or Supabase pooler with the staging project username.')
+            process.exit(1)
+          }
+
+          const sslmode = (url.searchParams.get('sslmode') || '').toLowerCase()
+          const ssl = url.searchParams.get('ssl')
+          if (!['require', 'verify-ca', 'verify-full'].includes(sslmode) && ssl !== 'true') {
+            console.error('Connection URL must require TLS (sslmode=require/verify-ca/verify-full or ssl=true).')
+            process.exit(1)
+          }
+
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'target_valid=true\n')
+          console.log('Secret is present; PostgreSQL URL format, TLS requirement, and staging project target are valid.')
+          NODE
+
+      - name: Install PostgreSQL client
+        if: steps.validate.outcome == 'success'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Verify read-only PostgreSQL connectivity and staging catalog
+        if: steps.validate.outcome == 'success'
+        env:
+          PGURI: ${{ secrets.STAGING_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          result="$(psql "$PGURI" --no-psqlrc --set=ON_ERROR_STOP=1 --tuples-only --no-align --quiet --command="BEGIN READ ONLY;" --command="SELECT current_database(), current_user, count(*) FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind IN ('r','p');" --command="ROLLBACK;")"
+          IFS='|' read -r database role table_count <<< "$result"
+          if [ "$database" != "postgres" ] || [ "$role" != "postgres" ]; then
+            echo "Connected, but the database/role identity is not the expected Supabase postgres inspection identity."
+            exit 1
+          fi
+          if ! [[ "$table_count" =~ ^[0-9]+$ ]] || [ "$table_count" -lt 1 ]; then
+            echo "Connected, but the public schema catalog check did not return a plausible table count."
+            exit 1
+          fi
+          echo "Read-only PostgreSQL connection succeeded against the staging project. Public relations found: $table_count."

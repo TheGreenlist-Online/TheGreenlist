@@ -25,14 +25,23 @@ export async function proxy(request: NextRequest) {
   }
 
   if (pathname.startsWith('/admin')) {
+    // Claims establish the signed-in subject, but owner status must come from
+    // the current Auth user so revoked app_metadata cannot survive in an old JWT.
+    const { data: currentUserData, error: currentUserError } = await supabase.auth.getUser()
+    const currentUser = currentUserData.user
+
+    if (currentUserError || !currentUser || currentUser.id !== user.id) {
+      return NextResponse.redirect(dashboardUrl(request))
+    }
+
     const { data: profile, error } = await supabase
       .from('profiles')
       .select('role')
-      .eq('id', user.id)
+      .eq('id', currentUser.id)
       .maybeSingle()
 
     const role = normalizePlatformRole(profile?.role)
-    const isPlatformOwner = user.app_metadata?.platform_owner === true
+    const isPlatformOwner = currentUser.app_metadata?.platform_owner === true
 
     if (error || !hasPermission(role, 'platform.admin', isPlatformOwner)) {
       return NextResponse.redirect(dashboardUrl(request))
