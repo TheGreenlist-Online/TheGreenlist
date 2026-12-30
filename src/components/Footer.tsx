@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { BrandWordmark } from '@/components/design-system/BrandWordmark'
 import { GOVERNANCE_LINKS, LEGAL_NAV, PRIMARY_NAV, SUBMIT_EVIDENCE } from '@/config/navigation'
 
 /**
@@ -11,9 +12,7 @@ export function Footer() {
     <footer className="gl-footer">
       <div className="gl-container gl-footer__grid">
         <div>
-          <p className="gl-wordmark__name" style={{ fontSize: '1rem' }}>
-            The <em>Green</em> List
-          </p>
+          <Link href="/" aria-label="The Green List home"><BrandWordmark variant="footer" decorative /></Link>
           <p className="gl-footer__statement mt-4">
             An independent public-interest records platform for the cannabis market. The Green List documents
             what is known, what is missing, where the evidence came from, and what cannot yet be verified.

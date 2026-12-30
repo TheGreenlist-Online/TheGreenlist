@@ -3,37 +3,37 @@
 @tailwind utilities;
 
 /* =====================================================================
-   THE GREEN LIST — RECORDS SHELL
+   THE GREEN LIST — IDENTITY SYSTEM 1.0
    One token system for the whole site. Pages supply content; the shell
    supplies colour, type, spacing, borders and status language.
 
    Posture: a public-interest records institution. Calm, legible,
-   source-forward. No gradients, glows, smoke, neon, tilt or motion.
-   Borders, type hierarchy and evidence labels carry the visual weight.
+   source-forward. The approved graffiti artwork is expressive; the interface stays flat,
+   readable and source-forward.
    ===================================================================== */
 
 :root {
   /* ---- Colour (dark ink shell) ---- */
-  --gl-ink: #070a08;              /* page field */
-  --gl-surface: #0e120f;          /* panels, header */
-  --gl-surface-raised: #141915;   /* nested panels, table heads */
-  --gl-surface-muted: #0b0e0c;    /* utility bar, footer */
-  --gl-border: #232a25;           /* every rule and panel edge */
-  --gl-border-strong: #364038;    /* hover / focus edge */
+  --gl-ink: #080808;              /* page field */
+  --gl-surface: #141414;          /* panels, header */
+  --gl-surface-raised: #1c1c1c;   /* nested panels, table heads */
+  --gl-surface-muted: #101010;    /* utility bar, footer */
+  --gl-border: #373737;           /* every rule and panel edge */
+  --gl-border-strong: #727272;    /* hover / focus edge */
 
-  --gl-text: #eef2ee;
-  --gl-text-secondary: #b4bcb5;
-  --gl-text-muted: #8a938b;
+  --gl-text: #e8e8e8;
+  --gl-text-secondary: #c6c6c6;
+  --gl-text-muted: #a8a8a8;
 
   /* Category accent: green. Used for primary actions and active nav only. */
-  --gl-accent: #4ea83f;
-  --gl-accent-strong: #a3d93b;
-  --gl-accent-ink: #06110a;
+  --gl-accent: #8fff00;
+  --gl-accent-strong: #8fff00;
+  --gl-accent-ink: #080808;
 
-  /* Institutional authority: violet, reserved for the wordmark rule and
-     "Submit Evidence" emphasis. Gold is scarce and means verification only. */
-  --gl-authority: #8a2be2;
+  /* Gold is brand framing, not proof of verification. Status tokens stay separate. */
+  --gl-authority: #ffd700;
   --gl-verification: #c9a227;
+  --gl-accent-hover: #b1ff52;
 
   /* Status language — always paired with a text label, never colour alone. */
   --gl-status-confirmed: #3d8a33;
@@ -62,25 +62,25 @@
   --gl-radius: 2px;
 
   /* ---- shadcn/ui variables, mapped onto the shell tokens ---- */
-  --background: 144 18% 4%;
-  --foreground: 135 18% 94%;
-  --card: 144 13% 6%;
-  --card-foreground: 135 18% 94%;
-  --popover: 144 13% 6%;
-  --popover-foreground: 135 18% 94%;
-  --primary: 112 46% 45%;
-  --primary-foreground: 96 60% 6%;
-  --secondary: 145 11% 11%;
-  --secondary-foreground: 135 18% 94%;
-  --muted: 145 10% 13%;
-  --muted-foreground: 140 7% 64%;
-  --accent: 112 46% 45%;
-  --accent-foreground: 0 0% 100%;
+  --background: 0 0% 3%;
+  --foreground: 0 0% 91%;
+  --card: 0 0% 8%;
+  --card-foreground: 0 0% 91%;
+  --popover: 0 0% 8%;
+  --popover-foreground: 0 0% 91%;
+  --primary: 86 100% 50%;
+  --primary-foreground: 0 0% 3%;
+  --secondary: 0 0% 11%;
+  --secondary-foreground: 0 0% 91%;
+  --muted: 0 0% 13%;
+  --muted-foreground: 0 0% 66%;
+  --accent: 86 100% 50%;
+  --accent-foreground: 0 0% 3%;
   --destructive: 6 63% 46%;
   --destructive-foreground: 0 0% 98%;
-  --border: 140 9% 15%;
-  --input: 140 9% 15%;
-  --ring: 112 46% 45%;
+  --border: 0 0% 22%;
+  --input: 0 0% 22%;
+  --ring: 86 100% 50%;
   --radius: 2px;
 }
 
@@ -124,7 +124,7 @@
     font-family: var(--gl-font-mono);
   }
 
-  ::selection { background: rgba(78, 168, 63, .32); color: #fff; }
+  ::selection { background: rgba(143, 255, 0, .32); color: #fff; }
 
   :focus-visible {
     outline: 2px solid var(--gl-accent-strong);
@@ -194,7 +194,7 @@
   border: 1px solid var(--gl-authority);
   color: var(--gl-text);
 }
-.gl-utility__links a.is-emphasis:hover { background: rgba(138, 43, 226, .14); }
+.gl-utility__links a.is-emphasis:hover { background: rgba(255, 215, 0, .10); }
 .gl-utility__links .gl-utility__sep { width: 1px; height: 12px; background: var(--gl-border-strong); }
 @media (max-width: 767px) {
   .gl-utility__links a.is-mobile-hidden, .gl-utility__links .gl-utility__sep { display: none; }
@@ -214,15 +214,15 @@
 }
 @media (min-width: 1024px) {
   .gl-header__inner {
-    grid-template-columns: auto minmax(320px, 560px) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--gl-space-5);
-    padding-top: var(--gl-space-4);
+    gap: var(--gl-space-3);
+    padding-top: var(--gl-space-3);
     padding-bottom: var(--gl-space-4);
   }
 }
 .gl-header__row { display: flex; align-items: center; justify-content: space-between; gap: var(--gl-space-3); }
-.gl-header__account { display: none; align-items: center; justify-content: flex-end; gap: var(--gl-space-2); }
+.gl-header__account { display: none; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--gl-space-2); }
 @media (min-width: 1024px) { .gl-header__account { display: flex; } }
 
 /* Wordmark: typographic, stable, institutional. */
@@ -294,7 +294,7 @@
   text-transform: uppercase;
   transition: background .15s ease, border-color .15s ease;
 }
-.gl-search__submit:hover { border-color: var(--gl-accent); background: rgba(78, 168, 63, .12); }
+.gl-search__submit:hover { border-color: var(--gl-accent); background: rgba(143, 255, 0, .12); }
 
 /* ---- Primary navigation ---- */
 .gl-nav {
@@ -507,7 +507,7 @@
   gap: var(--gl-space-2);
   margin-top: var(--gl-space-4);
 }
-.district-page-intro { }
+
 
 .greenlist-hero-title {
   margin-top: var(--gl-space-3);
@@ -553,10 +553,10 @@
 .greenlist-primary-button {
   border-color: var(--gl-accent);
   background: var(--gl-accent);
-  /* Ink, not white: #fff on --gl-accent is ~3.0:1 and fails AA at .875rem. */
+  /* Approved electric green uses dark ink for accessibility. */
   color: var(--gl-accent-ink);
 }
-.greenlist-primary-button:hover { background: #45963a; border-color: #45963a; color: var(--gl-accent-ink); }
+.greenlist-primary-button:hover { background: var(--gl-accent-hover); border-color: var(--gl-accent-hover); color: var(--gl-accent-ink); }
 .greenlist-secondary-button {
   border-color: var(--gl-border-strong);
   background: transparent;
@@ -842,3 +842,75 @@ html.gl-calm .gl-prose li { font-size: 1.08rem; }
 .greenlist-hero, .greenlist-section, .greenlist-civic-panel { background: transparent; }
 .greenlist-wordmark { font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; letter-spacing: -.02em; }
 .greenlist-piece, .greenlist-seal { display: none; }
+
+/* Identity frame: the master artwork is never stretched, filtered, or overlaid.
+   Variant colours are decorative rules, never verification or access states. */
+.brand-content { --brand-section-accent: var(--gl-accent); min-width: 0; }
+.brand-content[data-brand-section="business"],
+.brand-content[data-brand-section="governance"] { --brand-section-accent: var(--gl-authority); }
+.brand-content[data-brand-section="lab"],
+.brand-content[data-brand-section="technical"] { --brand-section-accent: #84dce6; }
+.brand-content[data-brand-section="learning"],
+.brand-content[data-brand-section="editorial"] { --brand-section-accent: #b5e76b; }
+.brand-content[data-brand-section="discussion"] { --brand-section-accent: #c8a6ef; }
+.brand-content[data-brand-section="legal"],
+.brand-content[data-brand-section="evidence"],
+.brand-content[data-brand-section="operations"] { --brand-section-accent: #b9b9b9; }
+.brand-content[data-brand-section="account"],
+.brand-content[data-brand-section="auth"],
+.brand-content[data-brand-section="support"] { --brand-section-accent: #a5c68a; }
+
+.brand-wordmark { display: block; height: auto; object-fit: contain; max-width: 100%; }
+.brand-wordmark--header { width: 240px; }
+.brand-wordmark--footer { width: 240px; }
+.brand-wordmark--hero { width: min(100%, 640px); margin: 0 auto; }
+.gl-wordmark { min-width: 0; padding: 12px 0; }
+.gl-wordmark__rule { background: var(--gl-authority); }
+.gl-header { background: var(--gl-ink); }
+.gl-nav { border-bottom-color: var(--gl-authority); }
+.gl-footer { border-top-color: var(--gl-authority); }
+.gl-nav__link[aria-current="page"] { color: var(--gl-accent); }
+.brand-content::before {
+  content: ""; display: block; height: 3px; background: var(--brand-section-accent);
+}
+.brand-hero {
+  border: 1px solid var(--gl-border);
+  border-top: 3px solid var(--brand-section-accent);
+  border-radius: var(--gl-radius);
+  background: var(--gl-surface);
+  padding: clamp(16px, 3vw, 32px);
+  overflow-wrap: anywhere;
+}
+.brand-hero--home {
+  background: var(--gl-ink);
+  border: 1px solid var(--gl-authority);
+  border-top: 3px solid var(--gl-accent);
+  padding: clamp(20px, 4vw, 48px);
+}
+.brand-home__headline { display: grid; align-items: center; gap: var(--gl-space-4); }
+.brand-home__headline > * { min-width: 0; }
+@media (min-width: 900px) {
+  .brand-home__headline { grid-template-columns: 1.05fr 1fr; }
+}
+@media (max-width: 899px) {
+  .brand-home__headline .brand-wordmark { grid-row: 1; }
+}
+.brand-content[data-brand-section="auth"] main > section > .gl-panel {
+  border-top: 3px solid var(--brand-section-accent);
+}
+.brand-content[data-brand-section="account"] .gl-panel__head,
+.brand-content[data-brand-section="operations"] .gl-panel__head {
+  border-left: 2px solid var(--brand-section-accent);
+}
+.gl-input:focus-visible, .gl-select:focus-visible, .gl-textarea:focus-visible,
+.gl-search__input:focus-visible {
+  outline: 2px solid var(--gl-accent-strong);
+  outline-offset: 2px;
+}
+.greenlist-primary-button, .greenlist-secondary-button, .greenlist-quiet-button {
+  min-height: 40px; height: auto; padding-block: 10px; white-space: normal; line-height: 1.25;
+}
+@media (max-width: 360px) {
+  .brand-wordmark--header { width: 216px; }
+  .gl-header__row { gap: 8px; }
+}

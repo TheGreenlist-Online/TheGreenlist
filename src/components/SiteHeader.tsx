@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { LogOut, Menu, X } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
+import { BrandWordmark } from '@/components/design-system/BrandWordmark'
 import { GlobalSearch } from '@/components/shell/GlobalSearch'
 import { UtilityNav } from '@/components/shell/UtilityNav'
 import { DisclosureBar } from '@/components/shell/DisclosureBar'
@@ -68,9 +69,7 @@ export function SiteHeader() {
         <div className="gl-container gl-header__inner">
           <div className="gl-header__row">
             <Link href="/" className="gl-wordmark" aria-label="The Green List home">
-              <span className="gl-wordmark__name">
-                The <em>Green</em> List
-              </span>
+              <BrandWordmark decorative />
               <span className="gl-wordmark__desc">Independent cannabis records</span>
               <span className="gl-wordmark__rule" aria-hidden="true" />
             </Link>

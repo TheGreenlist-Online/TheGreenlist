@@ -46,9 +46,10 @@ export const metadata: Metadata = {
     siteName: 'The Green List',
     images: [
       {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
+        url: '/brand/greenlist-logo-640.webp',
+        width: 640,
+        height: 320,
+        alt: 'The Green List approved wordmark',
       },
     ],
     locale: 'en_US',
@@ -62,7 +63,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'The Green List — Cannabis Records & Accountability',
     description: siteDescription,
-    images: ['/og-image.jpg'],
+    images: ['/brand/greenlist-logo-640.webp'],
   },
 }
 

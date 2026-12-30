@@ -57,22 +57,22 @@ module.exports = {
           foreground: 'hsl(var(--muted-foreground))',
         },
         accent: {
-          DEFAULT: '#a3d93b',
+          DEFAULT: 'hsl(var(--accent))',
           foreground: 'hsl(var(--accent-foreground))',
         },
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
         },
-        surface: '#0b0d0b',
-        text: '#f7f7f2',
+        surface: '#080808',
+        text: '#e8e8e8',
         brand: {
-          panel: '#0d120f',
-          raised: '#141c17',
-          black: '#050605',
-          gold: '#c9a227',
-          lime: '#a3d93b',
-          green: '#4ea83f',
+          panel: '#141414',
+          raised: '#1c1c1c',
+          black: '#080808',
+          gold: '#ffd700',
+          lime: '#8fff00',
+          green: '#8fff00',
         },
         // The app used Tailwind's stock emerald (a blue-leaning teal) in ~300
         // places, which fought the logo's yellow-green. Retinting the ramp

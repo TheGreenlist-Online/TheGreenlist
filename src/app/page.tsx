@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { BrandWordmark } from '@/components/design-system/BrandWordmark'
 import { PageShell } from '@/components/PageShell'
 import { OrnatePanel } from '@/components/OrnatePanel'
 import { GlobalSearch } from '@/components/shell/GlobalSearch'
@@ -55,16 +56,21 @@ export default function HomePage() {
   return (
     <PageShell className="greenlist-home">
       {/* Statement of purpose */}
-      <section aria-labelledby="home-heading" className="border-b border-[var(--gl-border)] pb-10">
-        <p className="greenlist-eyebrow">Independent public-interest records</p>
-        <h1 id="home-heading" className="greenlist-hero-title max-w-4xl">
-          What is documented. What is missing. What needs accountability.
-        </h1>
-        <p className="greenlist-page-lede max-w-3xl text-[1.05rem]">
-          The Green List is an independent records platform for the cannabis market. It makes business, licence,
-          testing, and compliance information readable, comparable, and checkable against its sources — and it says
-          plainly when something cannot be verified.
-        </p>
+      <section aria-labelledby="home-heading" className="brand-hero brand-hero--home">
+        <div className="brand-home__headline">
+          <div>
+            <p className="greenlist-eyebrow">Independent public-interest records</p>
+            <h1 id="home-heading" className="greenlist-hero-title max-w-4xl">
+              What is documented. What is missing. What needs accountability.
+            </h1>
+            <p className="greenlist-page-lede max-w-3xl text-[1.05rem]">
+              The Green List is an independent records platform for the cannabis market. It makes business, licence,
+              testing, and compliance information readable, comparable, and checkable against its sources — and it says
+              plainly when something cannot be verified.
+            </p>
+          </div>
+          <BrandWordmark variant="hero" decorative />
+        </div>
 
         <div className="gl-panel gl-panel__body mt-6 max-w-3xl" aria-labelledby="home-coa-heading">
           <h2 id="home-coa-heading" className="greenlist-card-title">Understand a product’s laboratory certificate</h2>
