@@ -34,6 +34,9 @@ This file defines the architecture, security, development, and compliance standa
 - Prioritize safety, transparency, and due process.
 - Empower moderators with clear workflows and documentation.
 - Treat user reports and whistleblower submissions as sensitive data.
+- Keep marketing analytics, replay, heatmaps, form analytics and third-party behavioral scripts out of the entire application origin, including shared layouts and public routes that can navigate to private workflows. Consent or field masking alone does not establish isolation.
+- Never send report drafts, allegations, evidence, private inputs, record identifiers, authentication state, referrers or user identifiers to marketing analytics. Do not gate reporting, anonymity requests or other private workflows on analytics consent or availability. First-party access controls and required security/audit logging remain in force.
+- Any proposed analytics experiment must follow `docs/security/reporting-analytics-boundary.md` and pass isolation and synthetic browser-network tests before activation.
 - Use AI as an assistant, not a final decision-maker: all enforcement decisions require human review when risk is high.
 - Build queues for `Pending`, `Under Review`, `Verified`, `Unverified`, `Escalated`, and `Resolved` states.
 - Support appeals, audit trails, and documented review rationale.
