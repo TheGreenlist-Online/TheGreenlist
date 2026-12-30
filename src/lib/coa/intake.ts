@@ -63,6 +63,7 @@ export type CoaReservation = {
   file_size: number
   product_name_reported: string | null
   batch_identifier_reported: string | null
+  publication_consent: boolean
 }
 export type CoaExisting = CoaReservation & { intake_status: string }
 export type IntakeStore = {
@@ -79,6 +80,7 @@ export async function persistCoa(store: IntakeStore, record: CoaReservation, byt
     const same = reservation.owner_id === record.owner_id && reservation.source_sha256 === record.source_sha256
       && reservation.product_name_reported === record.product_name_reported
       && reservation.batch_identifier_reported === record.batch_identifier_reported
+      && reservation.publication_consent === record.publication_consent
     if (same && reservation.intake_status === 'submitted') return record.id
     throw new IntakeError(409, 'This submission is already in progress or cannot be reused. Check your submissions before trying again.')
   }
