@@ -1,0 +1,59 @@
+name: Staging baseline gate
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: staging-baseline-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  catalog:
+    name: Static staging checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      STAGING_PROJECT_REF: otmaxtjstvbfckpgbwdi
+      PRODUCTION_PROJECT_REF: idtnlninotxwqpznbwur
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify migration sources and isolation contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$STAGING_PROJECT_REF" != "$PRODUCTION_PROJECT_REF"
+          test -d supabase/migrations
+          test -f supabase/tests/production-release-preflight.sql
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, os
+          migrations=sorted(Path('supabase/migrations').glob('*.sql'))
+          assert migrations, 'No migration SQL files found'
+          versions=[p.name.split('_',1)[0] for p in migrations]
+          assert len(versions)==len(set(versions)), 'Duplicate migration versions'
+          assert all(len(v)==14 and v.isdigit() for v in versions), 'Invalid migration version'
+          Path('baseline-gate.json').write_text(json.dumps({'commit':os.getenv('GITHUB_SHA'),'migration_count':len(migrations),'migration_versions':versions,'staging_ref':os.environ['STAGING_PROJECT_REF'],'production_ref':os.environ['PRODUCTION_PROJECT_REF']},indent=2))
+          PY
+      - name: Test staging URL isolation without credentials
+        run: python3 -m unittest discover -s tests -p 'test_staging_url_guard.py'
+      - name: Upload non-secret inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-baseline-inventory
+          path: baseline-gate.json
+          if-no-files-found: ignore
+
+  baseline:
+    name: R1 schema / staging readiness
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: catalog
+    if: ${{ always() }}
+    steps:
+      - name: Require protected hosted acceptance and recovery
+        run: |
+          echo "::error title=BLOCKED_HOSTED_ACCEPTANCE::PR checks are credential-free. Protected catalog, hosted Auth/JWT, Storage HTTP and recovery acceptance evidence is still required."
+          exit 1
