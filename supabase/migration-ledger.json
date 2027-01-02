@@ -158,6 +158,18 @@
       "production_version": "20261210230000",
       "production_status": "applied",
       "staging_status": "applied"
+    },
+    {
+      "file": "20261230083238_revoke_anon_security_definer_role_helpers.sql",
+      "repo_version": "20261230083238",
+      "production_status": "applied per #72",
+      "staging_status": "applied per #72"
+    },
+    {
+      "file": "20270102030000_owner_and_audit_integrity.sql",
+      "repo_version": "20270102030000",
+      "production_status": "pending",
+      "staging_status": "pending"
     }
   ],
   "production_only": [

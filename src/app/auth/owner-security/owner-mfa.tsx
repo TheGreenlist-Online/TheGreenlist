@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { createSupabaseBrowserClient } from '@/lib/supabase/client'
@@ -13,6 +13,7 @@ export default function OwnerMfa({ ownerId }: { ownerId: string }) {
   const [factorId, setFactorId] = useState<string | null>(null)
   const [pending, setPending] = useState<PendingFactor | null>(null)
   const [code, setCode] = useState('')
+  const inFlight = useRef(false)
   const [busy, setBusy] = useState(false)
   const [verified, setVerified] = useState(false)
   const [error, setError] = useState('')
@@ -26,9 +27,12 @@ export default function OwnerMfa({ ownerId }: { ownerId: string }) {
     if (userError || user?.id !== ownerId) throw new Error('Session changed')
     const { data, error } = await supabase.rpc('is_platform_owner')
     if (error || data !== true) throw new Error('Owner validation failed')
+    return user
   }
 
   async function prepare() {
+    if (inFlight.current) return
+    inFlight.current = true
     setBusy(true)
     setError('')
     setNotice('')
@@ -55,6 +59,7 @@ export default function OwnerMfa({ ownerId }: { ownerId: string }) {
     } catch {
       setError('Unable to prepare verification. Confirm your staging owner session and try again.')
     } finally {
+      inFlight.current = false
       setBusy(false)
     }
   }
@@ -62,6 +67,8 @@ export default function OwnerMfa({ ownerId }: { ownerId: string }) {
   async function verify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!factorId || !/^\d{6}$/.test(code)) return
+    if (inFlight.current) return
+    inFlight.current = true
     setBusy(true)
     setError('')
     setNotice('')
@@ -75,25 +82,36 @@ export default function OwnerMfa({ ownerId }: { ownerId: string }) {
         code,
       })
       if (result.error) throw new Error('Verification failed')
+      setPending(null)
       const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
       if (assurance.error || assurance.data?.currentLevel !== 'aal2') throw new Error('AAL2 not confirmed')
-      setPending(null)
       setFactorId(null)
       setVerified(true)
     } catch {
       setError('Verification was not confirmed. Check your authenticator code and try again.')
     } finally {
       setCode('')
+      inFlight.current = false
       setBusy(false)
     }
   }
 
   async function cancelPending() {
     if (!pending) return
+    if (inFlight.current) return
+    inFlight.current = true
     setBusy(true)
     setError('')
     try {
-      await assertOwner()
+      // getUser reads Auth directly, including changes from another tab.
+      const user = await assertOwner()
+      const factor = user.factors?.find((item) => item.id === pending.id)
+      if (factor?.factor_type !== 'totp' || factor.status !== 'unverified') {
+        setPending(null)
+        setFactorId(null)
+        setCode('')
+        throw new Error('Factor changed')
+      }
       const result = await supabase.auth.mfa.unenroll({ factorId: pending.id })
       if (result.error) throw new Error('Unable to cancel')
       setPending(null)
@@ -103,6 +121,7 @@ export default function OwnerMfa({ ownerId }: { ownerId: string }) {
     } catch {
       setError('Unable to cancel the unfinished enrollment. Do not discard your setup key until it has been reviewed.')
     } finally {
+      inFlight.current = false
       setBusy(false)
     }
   }

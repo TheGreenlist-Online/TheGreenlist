@@ -20,3 +20,15 @@ Use a protected Preview that has been independently verified against the staging
 References:
 - https://supabase.com/docs/guides/auth/auth-mfa
 - https://supabase.com/docs/guides/auth/auth-mfa/totp
+
+## Pending database changes and verification
+
+The forward migration 20270102030000 requires a transaction and the audit table owner with BYPASSRLS (also the owner of the existing identity helper). Rehearse on a disposable copy first. Confirm the single strict boolean owner independently in each environment before any authorized deployment. The registry pins that UUID even after metadata revocation. Restoring a flag on another account cannot transfer access. No client recovery or assignment API exists. Stop on bootstrap or FK drift and roll back the transaction. Never drop audit history to unblock deletion.
+
+Default ACLs apply to the creating role. Review every other migration role separately before use and require explicit grants on new RPCs. Run `npm test` to exercise the actual authority, #72 and forward SQL in disposable PostgreSQL 17. Synthetic role, Auth and confidential table fixtures do not certify hosted policies, session behavior or concurrent Auth operations. The client serializes local MFA operations and reads current Auth status before cancellation. Auth exposes separate read and removal calls, so cross-session atomic cancellation requires provider support.
+
+## Future hardware keys
+
+Evaluate WebAuthn security keys after provider support and assurance semantics are verified. Require user verification, server-generated single-use challenges, exact origin and RP ID validation, and separate staging and production registrations. Test a backup key, revocation, lost-key recovery and fresh session assurance before activation. A registered credential alone grants no owner privileges.
+
+ROOT_CUSTODIAN is a separate emergency recovery project. Require two independent owner-held keys, an explicit recovery action, short expiry and immutable audit evidence. No standing override or application role is introduced here.
