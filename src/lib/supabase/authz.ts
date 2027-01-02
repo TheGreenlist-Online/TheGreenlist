@@ -1,3 +1,4 @@
+import { isCurrentPlatformOwner } from '@/lib/supabase/platform-owner'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import {
   hasPermission,
@@ -22,9 +23,7 @@ export type Principal = {
  * Resolves who is asking. The role comes from profiles.role, which is the
  * single source of truth and is typed as the app_role enum in the database.
  *
- * Owner authority is read from server-managed account metadata rather than
- * from the profile row, so it cannot be self-assigned. In SQL the equivalent
- * is public.is_platform_owner(), which reads auth.users directly.
+ * The session-bound RPC checks live owner identity independently of profile role.
  */
 export async function getCurrentPrincipal() {
   const supabase = await createSupabaseServerClient()
@@ -55,7 +54,7 @@ export async function getCurrentPrincipal() {
     user,
     role,
     category: roleCategory(role),
-    isPlatformOwner: user.app_metadata?.platform_owner === true,
+    isPlatformOwner: await isCurrentPlatformOwner(supabase),
   }
 }
 

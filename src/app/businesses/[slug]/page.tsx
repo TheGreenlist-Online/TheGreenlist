@@ -1,3 +1,4 @@
+import { isCurrentPlatformOwner } from '@/lib/supabase/platform-owner'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ExternalLink, MapPin } from 'lucide-react'
@@ -64,7 +65,7 @@ export default async function BusinessDetailPage({ params }: { params: Promise<{
         .eq('id', requester.id)
         .maybeSingle<{ role: string | null }>()
       const role = normalizePlatformRole(requesterProfile?.role)
-      const isPlatformOwner = requester.app_metadata?.platform_owner === true
+      const isPlatformOwner = await isCurrentPlatformOwner(supabase)
       isAdmin = hasPermission(role, 'platform.admin', isPlatformOwner)
     }
   }

@@ -200,9 +200,7 @@ export function permissionsForRole(
 
 /**
  * The platform owner override is the single deliberate exception to category
- * separation. Owner authority lives in server-managed account metadata
- * (auth.users.raw_app_meta_data) and cannot be self-assigned, which is why it
- * is safe to treat as absolute. In SQL this is public.is_platform_owner().
+ * separation. Resolve it with public.is_platform_owner() for the current session.
  */
 export function hasPermission(
   role: PlatformRole | null | undefined,
