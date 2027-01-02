@@ -1,3 +1,4 @@
+import { isCurrentPlatformOwner } from '@/lib/supabase/platform-owner'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -144,7 +145,7 @@ export default async function DashboardPage() {
   ])
 
   const role = normalizePlatformRole(profile?.role)
-  const isPlatformOwner = user.app_metadata?.platform_owner === true
+  const isPlatformOwner = await isCurrentPlatformOwner(supabase)
   const isAdmin = isAdminRole(role, isPlatformOwner)
 
   // Reviewer workload, not personal activity — only fetched for people who can act on it.

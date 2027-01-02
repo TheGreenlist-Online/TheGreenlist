@@ -1,3 +1,4 @@
+import { isCurrentPlatformOwner } from '@/lib/supabase/platform-owner'
 import { NextResponse, type NextRequest } from 'next/server'
 import { updateSupabaseSession } from '@/lib/supabase/proxy'
 import { hasPermission, normalizePlatformRole } from '@/lib/roles'
@@ -32,7 +33,7 @@ export async function proxy(request: NextRequest) {
       .maybeSingle()
 
     const role = normalizePlatformRole(profile?.role)
-    const isPlatformOwner = user.app_metadata?.platform_owner === true
+    const isPlatformOwner = await isCurrentPlatformOwner(supabase)
 
     if (error || !hasPermission(role, 'platform.admin', isPlatformOwner)) {
       return NextResponse.redirect(dashboardUrl(request))

@@ -137,3 +137,24 @@ test('route rejects signed-out, non-owner and production requests', async () => 
   await render().button.onClick()
   assert.deepEqual(calls, [])
 })
+
+test('server owner override requires a positive live RPC even with flagged metadata', async () => {
+  const source = readFileSync(new URL('../src/lib/supabase/platform-owner.ts', import.meta.url), 'utf8')
+  const exports = {}
+  runInNewContext(ts.transpileModule(source, { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+  } }).outputText, { exports })
+  for (const [result, expected] of [
+    [{ data: true }, true], [{ data: false }, false], [{ data: 'true' }, false],
+    [{ data: true, error: new Error('denied') }, false],
+  ]) {
+    const client = {
+      user: { app_metadata: { platform_owner: true } },
+      rpc(name) {
+        assert.equal(name, 'is_platform_owner')
+        return result
+      },
+    }
+    assert.equal(await exports.isCurrentPlatformOwner(client), expected)
+  }
+})

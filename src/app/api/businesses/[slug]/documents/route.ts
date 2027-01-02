@@ -1,3 +1,4 @@
+import { isCurrentPlatformOwner } from '@/lib/supabase/platform-owner'
 import { writeQuotaResponse } from '@/lib/write-quota'
 import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
@@ -52,7 +53,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
           .eq('id', requester.id)
           .maybeSingle<{ role: string | null }>()
         const role = normalizePlatformRole(requesterProfile?.role)
-        const isPlatformOwner = requester.app_metadata?.platform_owner === true
+        const isPlatformOwner = await isCurrentPlatformOwner(supabase)
         isAdmin = hasPermission(role, 'platform.admin', isPlatformOwner)
       }
       isOwnerOrAdmin = isOwner || isAdmin

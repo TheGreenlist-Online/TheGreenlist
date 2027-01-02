@@ -56,7 +56,7 @@ depends on. A side-by-side diff of both projects returned zero differences for:
    - AI audit log is append-only in both environments.
    - PUBLIC has no routine EXECUTE; trigger routines are not client-callable;
      clients hold no MAINTAIN/TRUNCATE/REFERENCES/TRIGGER; FORCE RLS on all tables.
-3. Staging owner account (`mcarter136988@gmail.com`) received
+3. The staging owner account received
    `platform_owner: true` and an ADMIN profile, matching production.
 
 ### Authority model (unchanged in spirit, now enforced identically)
